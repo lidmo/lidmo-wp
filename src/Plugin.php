@@ -6,6 +6,7 @@ namespace Lidmo;
 
 use Lidmo\Admin\ConnectionPage;
 use Lidmo\Admin\RulesPage;
+use Lidmo\Admin\SendLogPage;
 use Lidmo\Api\Client;
 use Lidmo\Dispatch\Dispatcher;
 use Lidmo\Dispatch\Queue\QueueFactory;
@@ -74,6 +75,7 @@ final class Plugin
         if (is_admin()) {
             (new ConnectionPage(new Credentials(), $client))->register();
             (new RulesPage($registry, $rules, $client))->register();
+            (new SendLogPage($log))->register();
         }
 
         $this->registerTriggerHooks($registry, $rules, $dispatch);
