@@ -33,10 +33,18 @@ final class SchemaTest extends WP_UnitTestCase
         $this->assertSame(0, (int) $idx[0]->Non_unique);
     }
 
-    public function test_migrate_is_idempotent(): void
+    public function test_table_creation_is_idempotent(): void
     {
+        global $wpdb;
         Plugin::activate();
-        Plugin::activate();
-        $this->assertSame(1, (int) get_option('lidmo_schema_version'));
+        MigrationRegistry::createRulesAndLogTables();
+        MigrationRegistry::createRulesAndLogTables();
+
+        $log = $wpdb->prefix . 'lidmo_send_log';
+        $cols = $wpdb->get_col("SHOW COLUMNS FROM {$log}");
+        $this->assertContains('client_reference', $cols);
+        $idx = $wpdb->get_results($wpdb->prepare('SHOW INDEX FROM ' . $log . ' WHERE Column_name = %s', 'client_reference'));
+        $this->assertCount(1, $idx);
+        $this->assertSame(0, (int) $idx[0]->Non_unique);
     }
 }

@@ -147,4 +147,39 @@ final class SendLogRepositoryTest extends WP_UnitTestCase
         $this->assertSame(100, $this->repo->paginate(1, 5000)['per_page']);
         $this->assertSame(1, $this->repo->paginate(0, 0)['page']);
     }
+
+    public function test_advance_to_pending_is_safe_noop(): void
+    {
+        global $wpdb;
+        $this->repo->insertPending($this->row());
+        $this->repo->advanceState('ref-1', 'sent');
+        $wpdb->last_error = '';
+
+        $this->repo->advanceState('ref-1', 'pending');
+
+        $this->assertSame('', $wpdb->last_error);
+        $this->assertSame('sent', $this->repo->findByClientReference('ref-1')['state']);
+    }
+
+    public function test_delivered_to_read_succeeds(): void
+    {
+        $this->repo->insertPending($this->row());
+        $this->repo->advanceState('ref-1', 'delivered');
+        $this->repo->advanceState('ref-1', 'read');
+
+        $this->assertSame('read', $this->repo->findByClientReference('ref-1')['state']);
+    }
+
+    public function test_non_duplicate_insert_error_throws(): void
+    {
+        global $wpdb;
+        $mode = $wpdb->get_var('SELECT @@SESSION.sql_mode');
+        $wpdb->query("SET SESSION sql_mode='STRICT_ALL_TABLES'");
+        try {
+            $this->expectException(\RuntimeException::class);
+            $this->repo->insertPending($this->row(str_repeat('x', 400)));
+        } finally {
+            $wpdb->query($wpdb->prepare('SET SESSION sql_mode = %s', (string) $mode));
+        }
+    }
 }

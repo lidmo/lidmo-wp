@@ -60,16 +60,29 @@ final class SendLogRepository
         $suppress = $wpdb->suppress_errors(true);
         $result   = $wpdb->query($sql);
         $error    = (string) $wpdb->last_error;
+        $errno    = $this->lastErrno();
         $wpdb->suppress_errors($suppress);
 
         if (false === $result) {
-            if (false !== stripos($error, 'duplicate entry')) {
+            if (1062 === $errno || (0 === $errno && false !== stripos($error, 'duplicate entry'))) {
                 return false;
             }
-            throw new RuntimeException('Could not insert send log row.');
+            throw new RuntimeException('Could not insert send log row: ' . $error);
         }
 
         return true;
+    }
+
+    private function lastErrno(): int
+    {
+        global $wpdb;
+
+        $dbh = $wpdb->dbh ?? null;
+        if ($dbh instanceof \mysqli) {
+            return (int) $dbh->errno;
+        }
+
+        return 0;
     }
 
     /**
@@ -101,6 +114,10 @@ final class SendLogRepository
         $isTerminal = in_array($state, self::TERMINAL, true);
         if (!$isTerminal && !isset(self::RANK[$state])) {
             return;
+        }
+
+        if (!$isTerminal && 0 === self::RANK[$state]) {
+            return; // nothing ranks below pending
         }
 
         $sets   = ['state = %s', 'updated_at = %s'];

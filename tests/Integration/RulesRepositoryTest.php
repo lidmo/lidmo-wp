@@ -85,4 +85,16 @@ final class RulesRepositoryTest extends WP_UnitTestCase
         $id = $this->repo->save($this->rule(['template_name' => "x'; DROP TABLE y;--"]));
         $this->assertSame("x'; DROP TABLE y;--", $this->repo->find($id)['template_name']);
     }
+
+    public function test_save_throws_on_unencodable_json(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->repo->save($this->rule(['bindings' => ['x' => NAN]]));
+    }
+
+    public function test_save_throws_when_insert_fails(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->repo->save($this->rule(['trigger_id' => str_repeat('t', 500)]));
+    }
 }

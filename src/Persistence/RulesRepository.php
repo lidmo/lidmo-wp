@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Lidmo\Persistence;
 
+use RuntimeException;
+
 final class RulesRepository
 {
     private function table(): string
@@ -67,13 +69,18 @@ final class RulesRepository
     {
         global $wpdb;
 
-        $now  = gmdate('Y-m-d H:i:s');
+        $now    = gmdate('Y-m-d H:i:s');
+        $source = wp_json_encode($rule['recipient_source'] ?? []);
+        $binds  = wp_json_encode($rule['bindings'] ?? []);
+        if (false === $source || false === $binds) {
+            throw new RuntimeException('Could not encode rule JSON columns.');
+        }
         $data = [
             'trigger_id'         => (string) ($rule['trigger_id'] ?? ''),
             'template_name'      => (string) ($rule['template_name'] ?? ''),
             'template_language'  => (string) ($rule['template_language'] ?? ''),
-            'recipient_source'   => (string) wp_json_encode($rule['recipient_source'] ?? []),
-            'bindings'           => (string) wp_json_encode($rule['bindings'] ?? []),
+            'recipient_source'   => $source,
+            'bindings'           => $binds,
             'sender_external_id' => (string) ($rule['sender_external_id'] ?? ''),
             'active'             => empty($rule['active']) ? 0 : 1,
             'updated_at'         => $now,
@@ -82,14 +89,20 @@ final class RulesRepository
 
         $id = isset($rule['id']) ? (int) $rule['id'] : 0;
         if ($id > 0) {
-            $wpdb->update($this->table(), $data, ['id' => $id], $formats, ['%d']);
+            $result = $wpdb->update($this->table(), $data, ['id' => $id], $formats, ['%d']);
+            if (false === $result) {
+                throw new RuntimeException('Could not update rule: ' . $wpdb->last_error);
+            }
 
             return $id;
         }
 
         $data['created_at'] = $now;
         $formats[]          = '%s';
-        $wpdb->insert($this->table(), $data, $formats);
+        $result             = $wpdb->insert($this->table(), $data, $formats);
+        if (false === $result || (int) $wpdb->insert_id <= 0) {
+            throw new RuntimeException('Could not insert rule: ' . $wpdb->last_error);
+        }
 
         return (int) $wpdb->insert_id;
     }
