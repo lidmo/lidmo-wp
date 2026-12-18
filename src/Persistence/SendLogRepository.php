@@ -1,0 +1,198 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Lidmo\Persistence;
+
+use RuntimeException;
+
+final class SendLogRepository
+{
+    private const MAX_PER_PAGE = 100;
+
+    /** Progressive states, lowest to highest. */
+    private const RANK = [
+        'pending'   => 0,
+        'accepted'  => 1,
+        'sent'      => 2,
+        'delivered' => 3,
+        'read'      => 4,
+    ];
+
+    /** Terminal states: never overwritten once set. */
+    private const TERMINAL = ['invalid', 'failed'];
+
+    private const EXTRA_COLUMNS = ['provider_message_id', 'error_code', 'error_title'];
+
+    private function table(): string
+    {
+        global $wpdb;
+
+        return $wpdb->prefix . 'lidmo_send_log';
+    }
+
+    /**
+     * Inserts a pending row. Returns false when client_reference already
+     * exists (race-safe: enforced by the UNIQUE index, not read-then-write).
+     *
+     * @param array<string, mixed> $row
+     */
+    public function insertPending(array $row): bool
+    {
+        global $wpdb;
+
+        $now = gmdate('Y-m-d H:i:s');
+        $sql = $wpdb->prepare(
+            'INSERT INTO ' . $this->table()
+            . ' (client_reference, rule_id, trigger_id, recipient_masked, sender_external_id, template_name, state, attempts, created_at, updated_at)'
+            . ' VALUES (%s, %d, %s, %s, %s, %s, %s, 0, %s, %s)',
+            (string) ($row['client_reference'] ?? ''),
+            (int) ($row['rule_id'] ?? 0),
+            (string) ($row['trigger_id'] ?? ''),
+            (string) ($row['recipient_masked'] ?? ''),
+            (string) ($row['sender_external_id'] ?? ''),
+            (string) ($row['template_name'] ?? ''),
+            'pending',
+            $now,
+            $now
+        );
+
+        $suppress = $wpdb->suppress_errors(true);
+        $result   = $wpdb->query($sql);
+        $error    = (string) $wpdb->last_error;
+        $wpdb->suppress_errors($suppress);
+
+        if (false === $result) {
+            if (false !== stripos($error, 'duplicate entry')) {
+                return false;
+            }
+            throw new RuntimeException('Could not insert send log row.');
+        }
+
+        return true;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function findByClientReference(string $ref): ?array
+    {
+        global $wpdb;
+
+        $row = $wpdb->get_row(
+            $wpdb->prepare('SELECT * FROM ' . $this->table() . ' WHERE client_reference = %s', $ref),
+            ARRAY_A
+        );
+
+        return is_array($row) ? $this->hydrate($row) : null;
+    }
+
+    /**
+     * Moves a row to $state without ever regressing: terminal rows are never
+     * touched, terminal targets always apply, progressive targets apply only
+     * when ranked higher. Evaluated atomically in a single UPDATE.
+     *
+     * @param array<string, mixed> $extra provider_message_id|error_code|error_title
+     */
+    public function advanceState(string $ref, string $state, array $extra = []): void
+    {
+        global $wpdb;
+
+        $isTerminal = in_array($state, self::TERMINAL, true);
+        if (!$isTerminal && !isset(self::RANK[$state])) {
+            return;
+        }
+
+        $sets   = ['state = %s', 'updated_at = %s'];
+        $params = [$state, gmdate('Y-m-d H:i:s')];
+        foreach (self::EXTRA_COLUMNS as $col) {
+            if (array_key_exists($col, $extra) && null !== $extra[$col]) {
+                $sets[]   = $col . ' = %s';
+                $params[] = (string) $extra[$col];
+            }
+        }
+
+        $where    = ['client_reference = %s'];
+        $params[] = $ref;
+
+        $terminalIn = implode(',', array_fill(0, count(self::TERMINAL), '%s'));
+        $where[]    = 'state NOT IN (' . $terminalIn . ')';
+        $params     = array_merge($params, self::TERMINAL);
+
+        if (!$isTerminal) {
+            $lower = [];
+            foreach (self::RANK as $name => $rank) {
+                if ($rank < self::RANK[$state]) {
+                    $lower[] = $name;
+                }
+            }
+            $where[] = 'state IN (' . implode(',', array_fill(0, count($lower), '%s')) . ')';
+            $params  = array_merge($params, $lower);
+        }
+
+        $sql = 'UPDATE ' . $this->table() . ' SET ' . implode(', ', $sets) . ' WHERE ' . implode(' AND ', $where);
+        $wpdb->query($wpdb->prepare($sql, $params));
+    }
+
+    /**
+     * Atomically increments attempts and returns the new value.
+     */
+    public function bumpAttempts(string $ref): int
+    {
+        global $wpdb;
+
+        $wpdb->query(
+            $wpdb->prepare(
+                'UPDATE ' . $this->table() . ' SET attempts = attempts + 1, updated_at = %s WHERE client_reference = %s',
+                gmdate('Y-m-d H:i:s'),
+                $ref
+            )
+        );
+
+        $row = $this->findByClientReference($ref);
+
+        return null === $row ? 0 : (int) $row['attempts'];
+    }
+
+    /**
+     * @return array{items: array<int, array<string, mixed>>, total: int, page: int, per_page: int}
+     */
+    public function paginate(int $page, int $perPage): array
+    {
+        global $wpdb;
+
+        $page    = max(1, $page);
+        $perPage = min(self::MAX_PER_PAGE, max(1, $perPage));
+        $offset  = ($page - 1) * $perPage;
+
+        $total = (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . $this->table());
+        $rows  = $wpdb->get_results(
+            $wpdb->prepare(
+                'SELECT * FROM ' . $this->table() . ' ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d',
+                $perPage,
+                $offset
+            ),
+            ARRAY_A
+        );
+
+        return [
+            'items'    => array_map([$this, 'hydrate'], is_array($rows) ? $rows : []),
+            'total'    => $total,
+            'page'     => $page,
+            'per_page' => $perPage,
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
+    private function hydrate(array $row): array
+    {
+        $row['id']       = (int) $row['id'];
+        $row['rule_id']  = (int) $row['rule_id'];
+        $row['attempts'] = (int) $row['attempts'];
+
+        return $row;
+    }
+}

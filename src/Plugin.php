@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Lidmo;
 
-use Lidmo\Support\Migrator;
+use Lidmo\Support\MigrationRegistry;
 
 final class Plugin
 {
@@ -30,7 +30,7 @@ final class Plugin
      */
     public static function activate(): void
     {
-        (new Migrator())->migrate();
+        MigrationRegistry::build()->migrate();
     }
 
     /**

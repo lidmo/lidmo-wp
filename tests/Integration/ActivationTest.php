@@ -16,6 +16,6 @@ final class ActivationTest extends WP_UnitTestCase
         Plugin::activate();
 
         $this->assertNotFalse(get_option('lidmo_schema_version'));
-        $this->assertSame(0, (int) get_option('lidmo_schema_version'));
+        $this->assertSame(1, (int) get_option('lidmo_schema_version'));
     }
 }
