@@ -151,9 +151,9 @@ final class CredentialsTest extends TestCase
         $this->assertSame('••••', (new Credentials())->mask(''));
     }
 
-    public function test_api_base_url_defaults_to_empty(): void
+    public function test_api_base_url_defaults_to_production(): void
     {
-        $this->assertSame('', (new Credentials())->apiBaseUrl());
+        $this->assertSame('https://api-bsp.lidmo.app', (new Credentials())->apiBaseUrl());
     }
 
     public function test_api_base_url_uses_option_and_trims_trailing_slash(): void

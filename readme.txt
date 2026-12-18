@@ -1,8 +1,8 @@
 === Lídmo ===
-Contributors: lidmo
+Contributors: wesleydeveloper
 Tags: whatsapp, woocommerce, notifications, messaging, contact-form-7
 Requires at least: 5.6
-Tested up to: 6.7
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 0.1.0
 License: GPLv2 or later
@@ -23,9 +23,21 @@ Features:
 * Send log with live delivery status, updated through a signed webhook.
 * Translation ready (text domain `lidmo`).
 
-The API base URL can be overridden with the `LIDMO_API_BASE_URL` constant in `wp-config.php`.
+An active Lídmo account is required: this plugin is the WordPress client for the Lídmo service, which performs the WhatsApp delivery. The plugin itself does not bundle any messaging functionality that it then locks.
 
-This plugin sends data (recipient phone number and template variables) to the Lídmo service when a rule fires. An active Lídmo account is required.
+== External services ==
+
+This plugin relies on the Lídmo API (https://lidmo.com.br) to send WhatsApp template messages and to receive delivery-status updates. The service is required for the plugin to work.
+
+Endpoint: `https://api-bsp.lidmo.app` (override with the `LIDMO_API_BASE_URL` constant in `wp-config.php`).
+
+Data sent to Lídmo, and when:
+
+* Opening the connection screen or testing the connection: your API key, to authenticate and to list your approved templates and senders.
+* When a rule fires: the recipient's phone number and the values you mapped into the template variables, so Lídmo can deliver the message.
+* Registering the webhook: your site's webhook URL, so Lídmo can post delivery status back to your site.
+
+No data is sent to Lídmo until you enter an API key and create a rule. Your use of the service is subject to Lídmo's Terms of Service and Privacy Policy, available at https://lidmo.com.br.
 
 == Installation ==
 
@@ -34,6 +46,24 @@ This plugin sends data (recipient phone number and template variables) to the L�
 3. Open the Lídmo menu, paste your API key and click Test connection.
 4. Choose a default sender and register the delivery webhook (your site must be served over HTTPS).
 5. Create your first rule under Lídmo > Rules.
+
+== Frequently Asked Questions ==
+
+= Do I need a Lídmo account? =
+
+Yes. The plugin is the WordPress client for the Lídmo service, which delivers the WhatsApp messages. API keys are issued in the Lídmo console (https://console.lidmo.com.br).
+
+= Which messages can I send? =
+
+Only WhatsApp templates that are already approved in your Lídmo account. You map each template variable to data from the WordPress event that triggered the rule.
+
+= Does it work without HTTPS? =
+
+Sending works over HTTP, but registering the delivery webhook requires your site to be served over HTTPS, because Lídmo posts signed status updates back to it.
+
+= How do I get support? =
+
+Email suporte@lidmo.com.br.
 
 == Changelog ==
 

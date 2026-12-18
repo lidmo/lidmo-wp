@@ -39,6 +39,7 @@ final class CustomHookTrigger implements TriggerInterface
 
     public function label(): string
     {
+        /* translators: %s: the WordPress action hook name this trigger listens to. */
         return sprintf(__('Custom hook: %s', 'lidmo'), $this->hook);
     }
 
@@ -61,6 +62,7 @@ final class CustomHookTrigger implements TriggerInterface
     {
         $vars = [];
         for ($i = 0; $i < $this->argCount; $i++) {
+            /* translators: %d: the positional index (0-based) of the hook argument. */
             $vars['arg.' . $i] = $this->labels[$i] ?? sprintf(__('Argument %d', 'lidmo'), $i);
         }
         return $vars;

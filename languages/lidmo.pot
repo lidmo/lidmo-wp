@@ -9,15 +9,22 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18T22:57:29+00:00\n"
+"POT-Creation-Date: 2026-12-18T23:45:48+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: lidmo\n"
 
 #. Plugin Name of the plugin
+#. Author of the plugin
 #: lidmo.php
 #: src/Admin/ConnectionPage.php:93
 msgid "Lídmo"
+msgstr ""
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: lidmo.php
+msgid "https://lidmo.com.br"
 msgstr ""
 
 #. Description of the plugin
@@ -75,40 +82,40 @@ msgstr ""
 msgid "Register webhook"
 msgstr ""
 
-#: src/Admin/ConnectionPage.php:241
-#: src/Admin/RulesPage.php:559
+#: src/Admin/ConnectionPage.php:244
+#: src/Admin/RulesPage.php:579
 msgid "You do not have permission to do this."
 msgstr ""
 
-#: src/Admin/ConnectionPage.php:321
+#: src/Admin/ConnectionPage.php:324
 msgid "Connected."
 msgstr ""
 
-#: src/Admin/ConnectionPage.php:323
+#: src/Admin/ConnectionPage.php:326
 msgid "Invalid API key."
 msgstr ""
 
-#: src/Admin/ConnectionPage.php:325
+#: src/Admin/ConnectionPage.php:328
 msgid "Billing issue: check your Lídmo account."
 msgstr ""
 
-#: src/Admin/ConnectionPage.php:327
+#: src/Admin/ConnectionPage.php:330
 msgid "Could not reach Lídmo. Try again."
 msgstr ""
 
-#: src/Admin/ConnectionPage.php:329
+#: src/Admin/ConnectionPage.php:332
 msgid "Not tested yet."
 msgstr ""
 
-#: src/Admin/ConnectionPage.php:337
+#: src/Admin/ConnectionPage.php:340
 msgid "Registered."
 msgstr ""
 
-#: src/Admin/ConnectionPage.php:339
+#: src/Admin/ConnectionPage.php:342
 msgid "Registration failed (the site must be served over HTTPS)."
 msgstr ""
 
-#: src/Admin/ConnectionPage.php:341
+#: src/Admin/ConnectionPage.php:344
 msgid "Not registered."
 msgstr ""
 
@@ -140,7 +147,7 @@ msgid "Template"
 msgstr ""
 
 #: src/Admin/RulesPage.php:134
-#: src/Admin/RulesPage.php:280
+#: src/Admin/RulesPage.php:284
 msgid "Active"
 msgstr ""
 
@@ -193,121 +200,137 @@ msgstr ""
 msgid "Meta key"
 msgstr ""
 
-#: src/Admin/RulesPage.php:246
+#: src/Admin/RulesPage.php:245
+msgid "Form field key (e.g. your-tel)"
+msgstr ""
+
+#: src/Admin/RulesPage.php:247
+msgid "Hook argument index"
+msgstr ""
+
+#: src/Admin/RulesPage.php:250
 msgid "Template variables"
 msgstr ""
 
-#: src/Admin/RulesPage.php:248
+#: src/Admin/RulesPage.php:252
 msgid "This template has no variables."
 msgstr ""
 
-#: src/Admin/RulesPage.php:259
+#: src/Admin/RulesPage.php:263
 msgid "Trigger data"
 msgstr ""
 
-#: src/Admin/RulesPage.php:260
+#: src/Admin/RulesPage.php:264
 msgid "Fixed text"
 msgstr ""
 
-#: src/Admin/RulesPage.php:270
+#: src/Admin/RulesPage.php:274
 #: src/Admin/SendLogPage.php:65
 msgid "Sender"
 msgstr ""
 
-#: src/Admin/RulesPage.php:271
+#: src/Admin/RulesPage.php:275
 msgid "Account default"
 msgstr ""
 
-#: src/Admin/RulesPage.php:281
+#: src/Admin/RulesPage.php:285
 msgid "Save rule"
 msgstr ""
 
-#: src/Admin/RulesPage.php:293
+#: src/Admin/RulesPage.php:297
 msgid "Rule not found."
 msgstr ""
 
-#: src/Admin/RulesPage.php:301
+#: src/Admin/RulesPage.php:305
 msgid "Unknown or unavailable trigger."
 msgstr ""
 
-#: src/Admin/RulesPage.php:312
+#: src/Admin/RulesPage.php:316
 msgid "Could not load templates or senders from Lídmo. Try again."
 msgstr ""
 
-#: src/Admin/RulesPage.php:318
+#: src/Admin/RulesPage.php:322
 msgid "Template not found."
 msgstr ""
 
-#: src/Admin/RulesPage.php:323
+#: src/Admin/RulesPage.php:327
 msgid "Only approved templates can be used."
 msgstr ""
 
-#: src/Admin/RulesPage.php:343
+#: src/Admin/RulesPage.php:347
 msgid "The chosen sender is not an active WhatsApp sender."
 msgstr ""
 
-#: src/Admin/RulesPage.php:373
+#: src/Admin/RulesPage.php:377
 msgid "Could not save the rule."
 msgstr ""
 
-#: src/Admin/RulesPage.php:400
+#: src/Admin/RulesPage.php:404
 msgid "Could not update the rule."
 msgstr ""
 
-#: src/Admin/RulesPage.php:414
+#: src/Admin/RulesPage.php:418
 msgid "Choose a valid recipient source."
 msgstr ""
 
-#: src/Admin/RulesPage.php:424
+#: src/Admin/RulesPage.php:428
 msgid "Enter a valid phone number."
 msgstr ""
 
-#: src/Admin/RulesPage.php:432
+#: src/Admin/RulesPage.php:436
 msgid "Enter a valid meta key."
 msgstr ""
 
+#: src/Admin/RulesPage.php:444
+msgid "Enter a valid form field key."
+msgstr ""
+
+#: src/Admin/RulesPage.php:452
+msgid "Enter a valid hook argument index."
+msgstr ""
+
 #. translators: %s: template variable label
-#: src/Admin/RulesPage.php:462
+#: src/Admin/RulesPage.php:482
 #, php-format
 msgid "%s: unknown trigger variable."
 msgstr ""
 
 #. translators: %s: template variable label
-#: src/Admin/RulesPage.php:474
+#: src/Admin/RulesPage.php:494
 #, php-format
 msgid "%s: a value is required."
 msgstr ""
 
 #. translators: %d: placeholder number in the template body
-#: src/Admin/RulesPage.php:509
+#: src/Admin/RulesPage.php:529
 #, php-format
 msgid "Body {{%d}}"
 msgstr ""
 
-#: src/Admin/RulesPage.php:516
+#: src/Admin/RulesPage.php:536
 msgid "Text headers with more than one variable are not supported."
 msgstr ""
 
-#: src/Admin/RulesPage.php:519
+#: src/Admin/RulesPage.php:539
 msgid "Header variable"
 msgstr ""
 
-#: src/Admin/RulesPage.php:522
+#: src/Admin/RulesPage.php:542
 msgid "Header media link"
 msgstr ""
 
-#: src/Admin/RulesPage.php:524
+#: src/Admin/RulesPage.php:544
 msgid "Unsupported header format."
 msgstr ""
 
 #. translators: %d: button position (1-based)
-#: src/Admin/RulesPage.php:530
+#: src/Admin/RulesPage.php:550
 #, php-format
 msgid "Button %d URL variable"
 msgstr ""
 
 #. translators: %d: button position (1-based)
-#: src/Admin/RulesPage.php:532
+#: src/Admin/RulesPage.php:552
 #, php-format
 msgid "Button %d payload (optional)"
 msgstr ""
@@ -341,116 +364,110 @@ msgid_plural "%d messages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/RulesPage.php
-msgid "Enter a valid form field key."
-msgstr ""
-
-#: src/Admin/RulesPage.php
-msgid "Enter a valid hook argument index."
-msgstr ""
-
-#: src/Admin/RulesPage.php
-msgid "Form field key (e.g. your-tel)"
-msgstr ""
-
-#: src/Admin/RulesPage.php
-msgid "Hook argument index"
-msgstr ""
-
-#: src/Triggers/UserRegisterTrigger.php
-msgid "New user registered"
-msgstr ""
-
-#: src/Triggers/UserRegisterTrigger.php
-msgid "Name"
-msgstr ""
-
-#: src/Triggers/UserRegisterTrigger.php
-msgid "Email"
-msgstr ""
-
-#: src/Triggers/UserRegisterTrigger.php
-msgid "Login"
-msgstr ""
-
-#: src/Triggers
-msgid "Fixed number"
-msgstr ""
-
-#: src/Triggers/UserRegisterTrigger.php
-msgid "Phone in user profile"
-msgstr ""
-
-#: src/Triggers/WooNewOrderTrigger.php
-msgid "WooCommerce: new order"
-msgstr ""
-
-#: src/Triggers/WooOrderStatusChangedTrigger.php
-msgid "WooCommerce: order status changed"
-msgstr ""
-
-#: src/Triggers/WooNewOrderTrigger.php
-msgid "Order number"
-msgstr ""
-
-#: src/Triggers/WooNewOrderTrigger.php
-msgid "Order total"
-msgstr ""
-
-#: src/Triggers/WooNewOrderTrigger.php
-msgid "Order status"
-msgstr ""
-
-#: src/Triggers/WooNewOrderTrigger.php
-msgid "First name (billing)"
-msgstr ""
-
-#: src/Triggers/WooNewOrderTrigger.php
-msgid "Last name (billing)"
-msgstr ""
-
-#: src/Triggers/WooNewOrderTrigger.php
-msgid "Order billing phone"
-msgstr ""
-
-#: src/Triggers/WooOrderStatusChangedTrigger.php
-msgid "Previous status"
-msgstr ""
-
-#: src/Triggers/WooOrderStatusChangedTrigger.php
-msgid "New status"
-msgstr ""
-
-#: src/Triggers/Cf7MailSentTrigger.php
+#: src/Triggers/Cf7MailSentTrigger.php:24
 msgid "Contact Form 7: form submitted"
 msgstr ""
 
-#: src/Triggers/Cf7MailSentTrigger.php
+#: src/Triggers/Cf7MailSentTrigger.php:49
 msgid "Field your-name"
 msgstr ""
 
-#: src/Triggers/Cf7MailSentTrigger.php
+#: src/Triggers/Cf7MailSentTrigger.php:50
 msgid "Field your-email"
 msgstr ""
 
-#: src/Triggers/Cf7MailSentTrigger.php
+#: src/Triggers/Cf7MailSentTrigger.php:51
 msgid "Field your-tel"
 msgstr ""
 
-#: src/Triggers/Cf7MailSentTrigger.php
+#: src/Triggers/Cf7MailSentTrigger.php:58
 msgid "Form field"
 msgstr ""
 
-#: src/Triggers/CustomHookTrigger.php
-msgid "Hook argument"
+#: src/Triggers/Cf7MailSentTrigger.php:59
+#: src/Triggers/CustomHookTrigger.php:75
+#: src/Triggers/UserRegisterTrigger.php:46
+#: src/Triggers/WooNewOrderTrigger.php:57
+#: src/Triggers/WooOrderStatusChangedTrigger.php:57
+msgid "Fixed number"
 msgstr ""
 
-#: src/Triggers/CustomHookTrigger.php
+#. translators: %s: the WordPress action hook name this trigger listens to.
+#: src/Triggers/CustomHookTrigger.php:43
 #, php-format
 msgid "Custom hook: %s"
 msgstr ""
 
-#: src/Triggers/CustomHookTrigger.php
+#. translators: %d: the positional index (0-based) of the hook argument.
+#: src/Triggers/CustomHookTrigger.php:66
 #, php-format
 msgid "Argument %d"
+msgstr ""
+
+#: src/Triggers/CustomHookTrigger.php:74
+msgid "Hook argument"
+msgstr ""
+
+#: src/Triggers/UserRegisterTrigger.php:16
+msgid "New user registered"
+msgstr ""
+
+#: src/Triggers/UserRegisterTrigger.php:37
+msgid "Name"
+msgstr ""
+
+#: src/Triggers/UserRegisterTrigger.php:38
+msgid "Email"
+msgstr ""
+
+#: src/Triggers/UserRegisterTrigger.php:39
+msgid "Login"
+msgstr ""
+
+#: src/Triggers/UserRegisterTrigger.php:47
+msgid "Phone in user profile"
+msgstr ""
+
+#: src/Triggers/WooNewOrderTrigger.php:24
+msgid "WooCommerce: new order"
+msgstr ""
+
+#: src/Triggers/WooNewOrderTrigger.php:45
+#: src/Triggers/WooOrderStatusChangedTrigger.php:45
+msgid "Order number"
+msgstr ""
+
+#: src/Triggers/WooNewOrderTrigger.php:46
+#: src/Triggers/WooOrderStatusChangedTrigger.php:46
+msgid "Order total"
+msgstr ""
+
+#: src/Triggers/WooNewOrderTrigger.php:47
+msgid "Order status"
+msgstr ""
+
+#: src/Triggers/WooNewOrderTrigger.php:48
+#: src/Triggers/WooOrderStatusChangedTrigger.php:49
+msgid "First name (billing)"
+msgstr ""
+
+#: src/Triggers/WooNewOrderTrigger.php:49
+msgid "Last name (billing)"
+msgstr ""
+
+#: src/Triggers/WooNewOrderTrigger.php:56
+#: src/Triggers/WooOrderStatusChangedTrigger.php:56
+msgid "Order billing phone"
+msgstr ""
+
+#: src/Triggers/WooOrderStatusChangedTrigger.php:24
+msgid "WooCommerce: order status changed"
+msgstr ""
+
+#: src/Triggers/WooOrderStatusChangedTrigger.php:47
+msgid "Previous status"
+msgstr ""
+
+#: src/Triggers/WooOrderStatusChangedTrigger.php:48
+msgid "New status"
 msgstr ""

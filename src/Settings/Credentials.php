@@ -21,6 +21,13 @@ final class Credentials
     private const CONST_WEBHOOK_SECRET = 'LIDMO_WEBHOOK_SECRET';
     private const CONST_API_BASE_URL   = 'LIDMO_API_BASE_URL';
 
+    /**
+     * Production API base. Used when neither the LIDMO_API_BASE_URL constant
+     * nor the stored option is set. Endpoints ("/v1/...") are appended by the
+     * API client, so this base carries no path.
+     */
+    private const DEFAULT_API_BASE_URL = 'https://api-bsp.lidmo.app';
+
     public function getApiKey(): ?string
     {
         $value = $this->resolve(self::CONST_API_KEY, self::OPTION_API_KEY);
@@ -65,7 +72,10 @@ final class Credentials
 
     public function apiBaseUrl(): string
     {
-        return rtrim($this->resolve(self::CONST_API_BASE_URL, self::OPTION_API_BASE_URL), '/');
+        $resolved = $this->resolve(self::CONST_API_BASE_URL, self::OPTION_API_BASE_URL);
+        $base     = '' !== $resolved ? $resolved : self::DEFAULT_API_BASE_URL;
+
+        return rtrim($base, '/');
     }
 
     /**

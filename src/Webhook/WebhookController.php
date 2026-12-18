@@ -92,7 +92,10 @@ final class WebhookController
         }
 
         if (null === $this->log->findByClientReference($ref)) {
-            error_log('[lidmo] webhook: unknown client_reference, ignored');
+            if (defined('WP_DEBUG') && WP_DEBUG) {
+                // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Debug-only diagnostic, gated behind WP_DEBUG; no PII logged.
+                error_log('[lidmo] webhook: unknown client_reference, ignored');
+            }
 
             return 'unknown_reference';
         }

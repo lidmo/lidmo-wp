@@ -1,0 +1,44 @@
+name: Deploy to WordPress.org
+
+# Publishes a new version to the WordPress.org plugin SVN when a GitHub
+# Release is published. WordPress sites then receive it as an automatic
+# update. Inert until BOTH are true:
+#   1. The plugin has been approved on WordPress.org (its SVN repo exists).
+#   2. The repository has the secrets SVN_USERNAME and SVN_PASSWORD set
+#      (Settings > Secrets and variables > Actions).
+# Release the version in readme.txt "Stable tag" / the plugin header
+# "Version" (both must match) by publishing a GitHub Release whose tag is
+# that version, e.g. 0.1.0.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to wordpress.org
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          tools: composer:v2
+          coverage: none
+
+      - name: Build production dependencies
+        run: composer install --no-dev --optimize-autoloader --no-progress
+
+      - name: WordPress Plugin Deploy
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        with:
+          generate-zip: true
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: lidmo

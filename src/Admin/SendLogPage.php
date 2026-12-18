@@ -121,8 +121,9 @@ final class SendLogPage
 
     private function currentPage(): int
     {
-        $raw = isset($_GET['paged']) ? $_GET['paged'] : 1; // phpcs:ignore WordPress.Security.NonceVerification -- read-only view.
-        if (!is_scalar($raw) || !ctype_digit((string) $raw)) {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only, navigational pagination parameter; no state change.
+        $raw = isset($_GET['paged']) ? sanitize_text_field(wp_unslash($_GET['paged'])) : '1';
+        if (!ctype_digit($raw)) {
             return 1;
         }
 

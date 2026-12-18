@@ -51,6 +51,7 @@ final class Uninstaller
         // Wildcard transients: webhook dedup and per-user rule notices.
         foreach (['lidmo_wh_evt_', 'lidmo_rules_notice_'] as $prefix) {
             $like = $wpdb->esc_like($prefix) . '%';
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time uninstall cleanup of wildcard transients; the object cache is torn down with the site and caching a delete is meaningless.
             $wpdb->query(
                 $wpdb->prepare(
                     "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
@@ -68,9 +69,10 @@ final class Uninstaller
             as_unschedule_all_actions(QueueInterface::HOOK);
         }
 
-        // Table names come from $wpdb->prefix plus fixed literals.
+        // Table names come from $wpdb->prefix plus fixed literals (no user input).
         foreach (['lidmo_rules', 'lidmo_send_log'] as $table) {
-            $wpdb->query("DROP TABLE IF EXISTS {$wpdb->prefix}{$table}"); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL, PluginCheck.Security.DirectDB -- DROP TABLE cannot be prepared; the identifier is a hardcoded literal from the list above plus $wpdb->prefix, and schema teardown at uninstall is intentional.
+            $wpdb->query("DROP TABLE IF EXISTS {$wpdb->prefix}{$table}");
         }
     }
 }

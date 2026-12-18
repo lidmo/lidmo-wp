@@ -202,9 +202,8 @@ final class ClientTest extends TestCase
     public static function unconfiguredProvider(): array
     {
         return [
-            'empty key'      => [['lidmo_api_key' => '']],
-            'missing key'    => [['lidmo_api_key' => null]],
-            'empty base url' => [['lidmo_api_base_url' => '']],
+            'empty key'   => [['lidmo_api_key' => '']],
+            'missing key' => [['lidmo_api_key' => null]],
         ];
     }
 
