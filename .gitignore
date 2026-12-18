@@ -1,0 +1,15 @@
+# Isolated workspaces / SDD ledger (scratch)
+.worktrees/
+.superpowers/
+
+# PHP / Composer
+/vendor/
+composer.lock
+
+# wp-env / node
+/node_modules/
+.wp-env.override.json
+
+# OS / editor
+.DS_Store
+*.swp
