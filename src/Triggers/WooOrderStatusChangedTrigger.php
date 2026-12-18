@@ -21,7 +21,7 @@ final class WooOrderStatusChangedTrigger implements TriggerInterface
 
     public function label(): string
     {
-        return 'WooCommerce: status do pedido alterado';
+        return __('WooCommerce: order status changed', 'lidmo');
     }
 
     public function hook(): string
@@ -42,19 +42,19 @@ final class WooOrderStatusChangedTrigger implements TriggerInterface
     public function variables(): array
     {
         return [
-            'order.number' => 'Número do pedido',
-            'order.total' => 'Total do pedido',
-            'status.old' => 'Status anterior',
-            'status.new' => 'Novo status',
-            'billing.first_name' => 'Nome (cobrança)',
+            'order.number' => __('Order number', 'lidmo'),
+            'order.total' => __('Order total', 'lidmo'),
+            'status.old' => __('Previous status', 'lidmo'),
+            'status.new' => __('New status', 'lidmo'),
+            'billing.first_name' => __('First name (billing)', 'lidmo'),
         ];
     }
 
     public function phoneSources(): array
     {
         return [
-            'order_phone' => ['label' => 'Telefone de cobrança do pedido', 'needs' => 'none'],
-            'fixed' => ['label' => 'Número fixo', 'needs' => 'number'],
+            'order_phone' => ['label' => __('Order billing phone', 'lidmo'), 'needs' => 'none'],
+            'fixed' => ['label' => __('Fixed number', 'lidmo'), 'needs' => 'number'],
         ];
     }
 

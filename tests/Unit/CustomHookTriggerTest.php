@@ -14,6 +14,7 @@ final class CustomHookTriggerTest extends TestCase
     {
         parent::setUp();
         Monkey\setUp();
+        Monkey\Functions\stubTranslationFunctions();
     }
 
     protected function tearDown(): void
@@ -53,7 +54,7 @@ final class CustomHookTriggerTest extends TestCase
     public function testMissingLabelFallsBackToDefault(): void
     {
         $t = new CustomHookTrigger(['id' => 'x', 'hook' => 'h', 'arg_count' => 2, 'labels' => [1 => 'B']]);
-        $this->assertSame(['arg.0' => 'Argumento 0', 'arg.1' => 'B'], $t->variables());
+        $this->assertSame(['arg.0' => 'Argument 0', 'arg.1' => 'B'], $t->variables());
     }
 
     public function testExtractMapsPositionalArgs(): void

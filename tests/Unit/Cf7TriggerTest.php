@@ -14,12 +14,15 @@ final class Cf7TriggerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        \Brain\Monkey\setUp();
+        \Brain\Monkey\Functions\stubTranslationFunctions();
         \WPCF7_Submission::$instance = null;
     }
 
     protected function tearDown(): void
     {
         \WPCF7_Submission::$instance = null;
+        \Brain\Monkey\tearDown();
         parent::tearDown();
     }
 

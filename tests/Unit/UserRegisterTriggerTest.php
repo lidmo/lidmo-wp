@@ -15,6 +15,7 @@ final class UserRegisterTriggerTest extends TestCase
     {
         parent::setUp();
         Monkey\setUp();
+        Functions\stubTranslationFunctions();
     }
 
     protected function tearDown(): void

@@ -13,7 +13,7 @@ final class UserRegisterTrigger implements TriggerInterface
 
     public function label(): string
     {
-        return 'Novo usuário cadastrado';
+        return __('New user registered', 'lidmo');
     }
 
     public function hook(): string
@@ -34,17 +34,17 @@ final class UserRegisterTrigger implements TriggerInterface
     public function variables(): array
     {
         return [
-            'user.display_name' => 'Nome',
-            'user.email' => 'E-mail',
-            'user.login' => 'Login',
+            'user.display_name' => __('Name', 'lidmo'),
+            'user.email' => __('Email', 'lidmo'),
+            'user.login' => __('Login', 'lidmo'),
         ];
     }
 
     public function phoneSources(): array
     {
         return [
-            'fixed' => ['label' => 'Número fixo', 'needs' => 'number'],
-            'user_meta' => ['label' => 'Telefone no perfil', 'needs' => 'meta_key'],
+            'fixed' => ['label' => __('Fixed number', 'lidmo'), 'needs' => 'number'],
+            'user_meta' => ['label' => __('Phone in user profile', 'lidmo'), 'needs' => 'meta_key'],
         ];
     }
 

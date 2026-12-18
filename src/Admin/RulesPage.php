@@ -17,7 +17,7 @@ use RuntimeException;
  *
  * Persisted shape (consumed by Dispatch\Dispatcher, keep in sync):
  *   trigger_id, template_name, template_language, sender_external_id, active,
- *   recipient_source = ['source' => id, 'config' => ['number'|'meta_key' => ...]],
+ *   recipient_source = ['source' => id, 'config' => ['number'|'meta_key'|'field'|'index' => ...]],
  *   bindings = [ slot => ['kind' => 'var'|'literal', 'value' => string] ]
  * Slots: body.N (N = the {{N}} index, ascending), header (text placeholder or
  * media link), button.I (0-based position in the template's buttons array,
@@ -241,7 +241,11 @@ final class RulesPage
         echo '<input type="text" name="recipient_number" placeholder="' . esc_attr__('Phone number', 'lidmo') . '" value="'
             . esc_attr((string) ($config['number'] ?? '')) . '" /> ';
         echo '<input type="text" name="recipient_meta_key" placeholder="' . esc_attr__('Meta key', 'lidmo') . '" value="'
-            . esc_attr((string) ($config['meta_key'] ?? '')) . '" />';
+            . esc_attr((string) ($config['meta_key'] ?? '')) . '" /> ';
+        echo '<input type="text" name="recipient_field" placeholder="' . esc_attr__('Form field key (e.g. your-tel)', 'lidmo') . '" value="'
+            . esc_attr((string) ($config['field'] ?? '')) . '" /> ';
+        echo '<input type="number" min="0" name="recipient_index" placeholder="' . esc_attr__('Hook argument index', 'lidmo') . '" value="'
+            . esc_attr(isset($config['index']) ? (string) (int) $config['index'] : '') . '" />';
 
         echo '<h3>' . esc_html__('Template variables', 'lidmo') . '</h3>';
         if ([] === $slots) {
@@ -404,7 +408,7 @@ final class RulesPage
     // ------------------------------------------------------------ validation
 
     /**
-     * @return array{source: string, config: array<string, string>}|null
+     * @return array{source: string, config: array<string, string|int>}|null
      */
     private function parseRecipient(TriggerInterface $trigger): ?array
     {
@@ -434,6 +438,22 @@ final class RulesPage
                 return null;
             }
             $config['meta_key'] = $metaKey;
+        } elseif ('field' === $needs) {
+            $field = $this->postString('recipient_field');
+            if (1 !== preg_match('/^[A-Za-z0-9_\-.]{1,100}$/', $field)) {
+                $this->fail(__('Enter a valid form field key.', 'lidmo'));
+
+                return null;
+            }
+            $config['field'] = $field;
+        } elseif ('index' === $needs) {
+            $raw = $this->postString('recipient_index');
+            if (1 !== preg_match('/^[0-9]{1,3}$/', $raw)) {
+                $this->fail(__('Enter a valid hook argument index.', 'lidmo'));
+
+                return null;
+            }
+            $config['index'] = (int) $raw;
         }
 
         return ['source' => $source, 'config' => $config];

@@ -1,4 +1,4 @@
-# Copyright (C) 2026 
+# Copyright (C) 2026 Lídmo
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
@@ -22,7 +22,7 @@ msgstr ""
 
 #. Description of the plugin
 #: lidmo.php
-msgid "Conecta o seu site WordPress ao Lídmo."
+msgid "Connects your WordPress site to Lídmo to send WhatsApp messages."
 msgstr ""
 
 #: src/Admin/ConnectionPage.php:83
@@ -340,3 +340,117 @@ msgid "%d message"
 msgid_plural "%d messages"
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/Admin/RulesPage.php
+msgid "Enter a valid form field key."
+msgstr ""
+
+#: src/Admin/RulesPage.php
+msgid "Enter a valid hook argument index."
+msgstr ""
+
+#: src/Admin/RulesPage.php
+msgid "Form field key (e.g. your-tel)"
+msgstr ""
+
+#: src/Admin/RulesPage.php
+msgid "Hook argument index"
+msgstr ""
+
+#: src/Triggers/UserRegisterTrigger.php
+msgid "New user registered"
+msgstr ""
+
+#: src/Triggers/UserRegisterTrigger.php
+msgid "Name"
+msgstr ""
+
+#: src/Triggers/UserRegisterTrigger.php
+msgid "Email"
+msgstr ""
+
+#: src/Triggers/UserRegisterTrigger.php
+msgid "Login"
+msgstr ""
+
+#: src/Triggers
+msgid "Fixed number"
+msgstr ""
+
+#: src/Triggers/UserRegisterTrigger.php
+msgid "Phone in user profile"
+msgstr ""
+
+#: src/Triggers/WooNewOrderTrigger.php
+msgid "WooCommerce: new order"
+msgstr ""
+
+#: src/Triggers/WooOrderStatusChangedTrigger.php
+msgid "WooCommerce: order status changed"
+msgstr ""
+
+#: src/Triggers/WooNewOrderTrigger.php
+msgid "Order number"
+msgstr ""
+
+#: src/Triggers/WooNewOrderTrigger.php
+msgid "Order total"
+msgstr ""
+
+#: src/Triggers/WooNewOrderTrigger.php
+msgid "Order status"
+msgstr ""
+
+#: src/Triggers/WooNewOrderTrigger.php
+msgid "First name (billing)"
+msgstr ""
+
+#: src/Triggers/WooNewOrderTrigger.php
+msgid "Last name (billing)"
+msgstr ""
+
+#: src/Triggers/WooNewOrderTrigger.php
+msgid "Order billing phone"
+msgstr ""
+
+#: src/Triggers/WooOrderStatusChangedTrigger.php
+msgid "Previous status"
+msgstr ""
+
+#: src/Triggers/WooOrderStatusChangedTrigger.php
+msgid "New status"
+msgstr ""
+
+#: src/Triggers/Cf7MailSentTrigger.php
+msgid "Contact Form 7: form submitted"
+msgstr ""
+
+#: src/Triggers/Cf7MailSentTrigger.php
+msgid "Field your-name"
+msgstr ""
+
+#: src/Triggers/Cf7MailSentTrigger.php
+msgid "Field your-email"
+msgstr ""
+
+#: src/Triggers/Cf7MailSentTrigger.php
+msgid "Field your-tel"
+msgstr ""
+
+#: src/Triggers/Cf7MailSentTrigger.php
+msgid "Form field"
+msgstr ""
+
+#: src/Triggers/CustomHookTrigger.php
+msgid "Hook argument"
+msgstr ""
+
+#: src/Triggers/CustomHookTrigger.php
+#, php-format
+msgid "Custom hook: %s"
+msgstr ""
+
+#: src/Triggers/CustomHookTrigger.php
+#, php-format
+msgid "Argument %d"
+msgstr ""

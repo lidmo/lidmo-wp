@@ -57,6 +57,10 @@ final class SendJob
         } catch (ApiException $e) {
             $this->handleFailure($clientReference, $e);
             return;
+        } catch (\Throwable $e) {
+            // Never strand the row in `sending`: treat as transient (bounded retries, then failed + scrub).
+            $this->retryOrFail($clientReference);
+            return;
         }
 
         $this->log->advanceState($clientReference, 'accepted');
@@ -72,6 +76,11 @@ final class SendJob
             return;
         }
 
+        $this->retryOrFail($ref);
+    }
+
+    private function retryOrFail(string $ref): void
+    {
         // 1 initial attempt + 3 delayed retries (60s, 5m, 30m), then terminal.
         $n = $this->log->bumpAttempts($ref);
         if ($n >= 1 && $n <= self::MAX_RETRIES) {

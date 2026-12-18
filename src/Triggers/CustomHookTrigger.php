@@ -39,7 +39,7 @@ final class CustomHookTrigger implements TriggerInterface
 
     public function label(): string
     {
-        return 'Hook personalizado: ' . $this->hook;
+        return sprintf(__('Custom hook: %s', 'lidmo'), $this->hook);
     }
 
     public function hook(): string
@@ -61,7 +61,7 @@ final class CustomHookTrigger implements TriggerInterface
     {
         $vars = [];
         for ($i = 0; $i < $this->argCount; $i++) {
-            $vars['arg.' . $i] = $this->labels[$i] ?? ('Argumento ' . $i);
+            $vars['arg.' . $i] = $this->labels[$i] ?? sprintf(__('Argument %d', 'lidmo'), $i);
         }
         return $vars;
     }
@@ -69,8 +69,8 @@ final class CustomHookTrigger implements TriggerInterface
     public function phoneSources(): array
     {
         return [
-            'arg' => ['label' => 'Argumento do hook', 'needs' => 'index'],
-            'fixed' => ['label' => 'Número fixo', 'needs' => 'number'],
+            'arg' => ['label' => __('Hook argument', 'lidmo'), 'needs' => 'index'],
+            'fixed' => ['label' => __('Fixed number', 'lidmo'), 'needs' => 'number'],
         ];
     }
 

@@ -16,6 +16,8 @@ final class WooTriggersTest extends TestCase
     {
         parent::setUp();
         Monkey\setUp();
+        Functions\stubTranslationFunctions();
+        Functions\stubTranslationFunctions();
     }
 
     protected function tearDown(): void

@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Lídmo
- * Description:       Conecta o seu site WordPress ao Lídmo.
+ * Description:       Connects your WordPress site to Lídmo to send WhatsApp messages.
  * Version:           0.1.0
  * Requires at least: 5.6
  * Requires PHP:      7.4

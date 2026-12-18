@@ -21,7 +21,7 @@ final class Cf7MailSentTrigger implements TriggerInterface
 
     public function label(): string
     {
-        return 'Contact Form 7: formulário enviado';
+        return __('Contact Form 7: form submitted', 'lidmo');
     }
 
     public function hook(): string
@@ -46,17 +46,17 @@ final class Cf7MailSentTrigger implements TriggerInterface
     {
         // Common defaults only; extract() passes through every posted field.
         return [
-            'form.your-name' => 'Campo your-name',
-            'form.your-email' => 'Campo your-email',
-            'form.your-tel' => 'Campo your-tel',
+            'form.your-name' => __('Field your-name', 'lidmo'),
+            'form.your-email' => __('Field your-email', 'lidmo'),
+            'form.your-tel' => __('Field your-tel', 'lidmo'),
         ];
     }
 
     public function phoneSources(): array
     {
         return [
-            'form_field' => ['label' => 'Campo do formulário', 'needs' => 'field'],
-            'fixed' => ['label' => 'Número fixo', 'needs' => 'number'],
+            'form_field' => ['label' => __('Form field', 'lidmo'), 'needs' => 'field'],
+            'fixed' => ['label' => __('Fixed number', 'lidmo'), 'needs' => 'number'],
         ];
     }
 

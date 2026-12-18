@@ -135,6 +135,23 @@ final class SendJobTest extends TestCase
         $this->assertSame(4, $sender->calls);
     }
 
+    public function test_non_api_throwable_never_strands_row_in_sending_and_scrubs_on_exhaustion(): void
+    {
+        $sender = $this->sender(new \RuntimeException('boom'));
+        $job    = new SendJob($this->log, $sender, $this->queue);
+
+        $job->run('ref-1');
+        $this->assertSame('pending', $this->log->rows['ref-1']['state']);
+        $this->assertSame([['ref-1', 60]], $this->queue->delayed);
+
+        $job->run('ref-1');
+        $job->run('ref-1');
+        $job->run('ref-1');
+        $this->assertSame('failed', $this->log->rows['ref-1']['state']);
+        $this->assertNull($this->log->rows['ref-1']['payload']);
+        $this->assertCount(3, $this->queue->delayed);
+    }
+
     public function test_already_claimed_row_is_not_sent(): void
     {
         $this->log->claim('ref-1'); // another worker got it

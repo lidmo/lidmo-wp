@@ -161,6 +161,9 @@ final class ConnectionPage
         $this->credentials->setApiKey($key);
         // A new key invalidates what we knew about the old one.
         delete_option(self::OPT_STATE);
+        delete_option(self::OPT_DEFAULT_SENDER);
+        delete_option(self::OPT_WEBHOOK_ENDPOINT);
+        delete_option(self::OPT_WEBHOOK_STATE);
         delete_transient(CachedTemplateProvider::TRANSIENT);
     }
 

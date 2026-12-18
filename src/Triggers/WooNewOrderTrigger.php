@@ -21,7 +21,7 @@ final class WooNewOrderTrigger implements TriggerInterface
 
     public function label(): string
     {
-        return 'WooCommerce: novo pedido';
+        return __('WooCommerce: new order', 'lidmo');
     }
 
     public function hook(): string
@@ -42,19 +42,19 @@ final class WooNewOrderTrigger implements TriggerInterface
     public function variables(): array
     {
         return [
-            'order.number' => 'Número do pedido',
-            'order.total' => 'Total do pedido',
-            'order.status' => 'Status do pedido',
-            'billing.first_name' => 'Nome (cobrança)',
-            'billing.last_name' => 'Sobrenome (cobrança)',
+            'order.number' => __('Order number', 'lidmo'),
+            'order.total' => __('Order total', 'lidmo'),
+            'order.status' => __('Order status', 'lidmo'),
+            'billing.first_name' => __('First name (billing)', 'lidmo'),
+            'billing.last_name' => __('Last name (billing)', 'lidmo'),
         ];
     }
 
     public function phoneSources(): array
     {
         return [
-            'order_phone' => ['label' => 'Telefone de cobrança do pedido', 'needs' => 'none'],
-            'fixed' => ['label' => 'Número fixo', 'needs' => 'number'],
+            'order_phone' => ['label' => __('Order billing phone', 'lidmo'), 'needs' => 'none'],
+            'fixed' => ['label' => __('Fixed number', 'lidmo'), 'needs' => 'number'],
         ];
     }
 

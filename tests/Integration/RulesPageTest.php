@@ -7,6 +7,8 @@ namespace Lidmo\Tests\Integration;
 use Lidmo\Admin\RulesPage;
 use Lidmo\Api\ConnectionApi;
 use Lidmo\Persistence\RulesRepository;
+use Lidmo\Triggers\Cf7MailSentTrigger;
+use Lidmo\Triggers\CustomHookTrigger;
 use Lidmo\Triggers\TriggerInterface;
 use Lidmo\Triggers\TriggerRegistry;
 use WP_UnitTestCase;
@@ -81,6 +83,8 @@ final class RulesPageTest extends WP_UnitTestCase
 
         $registry = new TriggerRegistry();
         $registry->register(new RulesPageFakeTrigger());
+        $registry->register(new Cf7MailSentTrigger(static function () { return true; }));
+        $registry->register(new CustomHookTrigger(['id' => 'custom.hook', 'hook' => 'my_hook', 'arg_count' => 3]));
         $this->repo = new RulesRepository();
         $this->page = new RulesPage($registry, $this->repo, $this->api);
 
@@ -259,6 +263,56 @@ final class RulesPageTest extends WP_UnitTestCase
         $this->post(RulesPage::ACTION_SAVE, $data);
         $this->page->handleSave();
         $this->assertNotEmpty($this->page->errors());
+        $this->assertSame([], $this->repo->all());
+    }
+
+    /** @return array<string, mixed> */
+    private function saveFor(string $triggerId, string $source, array $recipient): array
+    {
+        $data = ['trigger_id' => $triggerId, 'recipient_source' => $source, 'template_name' => 'plain', 'bindings' => []] + $recipient + $this->validSave();
+        $data['recipient_number'] = $data['recipient_number'] ?? '';
+        $data['template_name'] = 'plain';
+        $data['bindings'] = [];
+
+        return $data;
+    }
+
+    public function test_cf7_form_field_source_persists_field_key(): void
+    {
+        $this->post(RulesPage::ACTION_SAVE, $this->saveFor('cf7_mail_sent', 'form_field', ['recipient_field' => 'your-tel']));
+        $this->page->handleSave();
+
+        $this->assertSame([], $this->page->errors());
+        $rule = $this->repo->activeForTrigger('cf7_mail_sent')[0];
+        $this->assertSame(['source' => 'form_field', 'config' => ['field' => 'your-tel']], $rule['recipient_source']);
+    }
+
+    public function test_cf7_form_field_source_with_empty_field_is_rejected(): void
+    {
+        $this->post(RulesPage::ACTION_SAVE, $this->saveFor('cf7_mail_sent', 'form_field', ['recipient_field' => '']));
+        $this->page->handleSave();
+
+        $this->assertNotEmpty($this->page->errors());
+        $this->assertSame([], $this->repo->all());
+    }
+
+    public function test_custom_hook_arg_source_persists_index(): void
+    {
+        $this->post(RulesPage::ACTION_SAVE, $this->saveFor('custom.hook', 'arg', ['recipient_index' => '2']));
+        $this->page->handleSave();
+
+        $this->assertSame([], $this->page->errors());
+        $rule = $this->repo->activeForTrigger('custom.hook')[0];
+        $this->assertSame(['source' => 'arg', 'config' => ['index' => 2]], $rule['recipient_source']);
+    }
+
+    public function test_custom_hook_arg_source_rejects_missing_or_negative_index(): void
+    {
+        foreach (['', '-1', 'x'] as $bad) {
+            $this->post(RulesPage::ACTION_SAVE, $this->saveFor('custom.hook', 'arg', ['recipient_index' => $bad]));
+            $this->page->handleSave();
+            $this->assertNotEmpty($this->page->errors());
+        }
         $this->assertSame([], $this->repo->all());
     }
 

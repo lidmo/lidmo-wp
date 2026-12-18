@@ -232,6 +232,20 @@ final class ConnectionPageTest extends WP_UnitTestCase
         $this->assertSame(self::FULL_KEY, get_option('lidmo_api_key'));
     }
 
+    public function test_save_key_clears_stale_account_state(): void
+    {
+        update_option('lidmo_default_sender', 'ext_old');
+        update_option('lidmo_webhook_endpoint_id', 'ep_old');
+        update_option('lidmo_webhook_state', 'registered');
+        $this->post('lidmo_save_key', ['api_key' => self::FULL_KEY]);
+
+        $this->page->handleSaveKey();
+
+        $this->assertFalse(get_option('lidmo_default_sender'));
+        $this->assertFalse(get_option('lidmo_webhook_endpoint_id'));
+        $this->assertFalse(get_option('lidmo_webhook_state'));
+    }
+
     public function test_save_key_ignores_empty_input(): void
     {
         $this->creds->setApiKey('old-key-1234');
