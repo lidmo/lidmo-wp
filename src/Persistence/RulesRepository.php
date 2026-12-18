@@ -6,7 +6,7 @@ namespace Lidmo\Persistence;
 
 use RuntimeException;
 
-final class RulesRepository
+final class RulesRepository implements RuleReader
 {
     private function table(): string
     {

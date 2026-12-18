@@ -6,7 +6,7 @@ namespace Lidmo\Persistence;
 
 use RuntimeException;
 
-final class SendLogRepository
+final class SendLogRepository implements SendLogStore
 {
     private const MAX_PER_PAGE = 100;
 
@@ -41,20 +41,38 @@ final class SendLogRepository
     {
         global $wpdb;
 
-        $now = gmdate('Y-m-d H:i:s');
-        $sql = $wpdb->prepare(
-            'INSERT INTO ' . $this->table()
-            . ' (client_reference, rule_id, trigger_id, recipient_masked, sender_external_id, template_name, state, attempts, created_at, updated_at)'
-            . ' VALUES (%s, %d, %s, %s, %s, %s, %s, 0, %s, %s)',
+        $now   = gmdate('Y-m-d H:i:s');
+        $state = 'invalid' === ($row['state'] ?? null) ? 'invalid' : 'pending';
+
+        $cols   = ['client_reference', 'rule_id', 'trigger_id', 'recipient_masked', 'sender_external_id', 'template_name', 'state'];
+        $fmts   = ['%s', '%d', '%s', '%s', '%s', '%s', '%s'];
+        $params = [
             (string) ($row['client_reference'] ?? ''),
             (int) ($row['rule_id'] ?? 0),
             (string) ($row['trigger_id'] ?? ''),
             (string) ($row['recipient_masked'] ?? ''),
             (string) ($row['sender_external_id'] ?? ''),
             (string) ($row['template_name'] ?? ''),
-            'pending',
-            $now,
-            $now
+            $state,
+        ];
+        // Optional columns stay NULL unless provided.
+        if (isset($row['error_title'])) {
+            $cols[]   = 'error_title';
+            $fmts[]   = '%s';
+            $params[] = substr((string) $row['error_title'], 0, 255);
+        }
+        if (isset($row['payload'])) {
+            $cols[]   = 'payload';
+            $fmts[]   = '%s';
+            $params[] = (string) $row['payload'];
+        }
+        $cols   = array_merge($cols, ['attempts', 'created_at', 'updated_at']);
+        $fmts   = array_merge($fmts, ['0', '%s', '%s']);
+        $params = array_merge($params, [$now, $now]);
+
+        $sql = $wpdb->prepare(
+            'INSERT INTO ' . $this->table() . ' (' . implode(', ', $cols) . ') VALUES (' . implode(', ', $fmts) . ')',
+            $params
         );
 
         $suppress = $wpdb->suppress_errors(true);

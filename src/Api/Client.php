@@ -10,7 +10,7 @@ use Lidmo\Settings\Credentials;
  * Thin client for the Lidmo API. The API key is only ever sent in the
  * Authorization header; it is never logged or placed in exceptions.
  */
-final class Client
+final class Client implements MessageSender
 {
     private const TIMEOUT = 15;
 

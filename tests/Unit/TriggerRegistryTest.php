@@ -4,33 +4,9 @@ declare(strict_types=1);
 
 namespace Lidmo\Tests\Unit;
 
-use Lidmo\Triggers\TriggerInterface;
+use Lidmo\Tests\Support\FakeTrigger;
 use Lidmo\Triggers\TriggerRegistry;
 use PHPUnit\Framework\TestCase;
-
-final class FakeTrigger implements TriggerInterface
-{
-    /** @var string */
-    private $id;
-    /** @var bool */
-    private $available;
-
-    public function __construct(string $id, bool $available)
-    {
-        $this->id = $id;
-        $this->available = $available;
-    }
-
-    public function id(): string { return $this->id; }
-    public function label(): string { return 'Fake ' . $this->id; }
-    public function hook(): string { return 'fake_hook'; }
-    public function argCount(): int { return 1; }
-    public function isAvailable(): bool { return $this->available; }
-    public function variables(): array { return []; }
-    public function phoneSources(): array { return []; }
-    public function extract(array $hookArgs): array { return ['variables' => [], 'context' => []]; }
-    public function resolvePhone(string $sourceId, array $sourceConfig, array $context): ?string { return null; }
-}
 
 final class TriggerRegistryTest extends TestCase
 {

@@ -51,6 +51,27 @@ final class SendLogRepositoryTest extends WP_UnitTestCase
         $this->assertSame(7, $r['rule_id']);
     }
 
+    public function test_payload_round_trips_and_defaults_to_null(): void
+    {
+        $json = json_encode(['to' => '5511912344321', 'template' => ['name' => 'n']]);
+        $this->assertTrue($this->repo->insertPending($this->row('with', ['payload' => $json])));
+        $this->assertTrue($this->repo->insertPending($this->row('without')));
+
+        $this->assertSame($json, $this->repo->findByClientReference('with')['payload']);
+        $this->assertNull($this->repo->findByClientReference('without')['payload']);
+    }
+
+    public function test_invalid_row_is_stored_with_reason_and_stays_invalid(): void
+    {
+        $this->assertTrue($this->repo->insertPending($this->row('bad', ['state' => 'invalid', 'error_title' => 'invalid phone number'])));
+
+        $r = $this->repo->findByClientReference('bad');
+        $this->assertSame('invalid', $r['state']);
+        $this->assertSame('invalid phone number', $r['error_title']);
+        $this->repo->advanceState('bad', 'accepted');
+        $this->assertSame('invalid', $this->repo->findByClientReference('bad')['state']);
+    }
+
     public function test_duplicate_client_reference_returns_false_and_keeps_one_row(): void
     {
         $this->assertTrue($this->repo->insertPending($this->row()));

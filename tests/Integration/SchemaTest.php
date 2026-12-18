@@ -15,6 +15,18 @@ final class SchemaTest extends WP_UnitTestCase
         $this->assertContains(1, MigrationRegistry::versions());
     }
 
+    public function test_registry_includes_migration_two_and_adds_payload_column(): void
+    {
+        global $wpdb;
+        $this->assertContains(2, MigrationRegistry::versions());
+
+        delete_option('lidmo_schema_version');
+        Plugin::activate();
+
+        $cols = $wpdb->get_col('SHOW COLUMNS FROM ' . $wpdb->prefix . 'lidmo_send_log');
+        $this->assertContains('payload', $cols);
+    }
+
     public function test_activation_creates_both_tables_and_unique_index(): void
     {
         global $wpdb;
@@ -24,7 +36,7 @@ final class SchemaTest extends WP_UnitTestCase
 
         $rules = $wpdb->prefix . 'lidmo_rules';
         $log   = $wpdb->prefix . 'lidmo_send_log';
-        $this->assertSame(1, (int) get_option('lidmo_schema_version'));
+        $this->assertSame(2, (int) get_option('lidmo_schema_version'));
         $this->assertNotEmpty($wpdb->get_results("SHOW COLUMNS FROM {$rules}"));
         $this->assertNotEmpty($wpdb->get_results("SHOW COLUMNS FROM {$log}"));
 
