@@ -1,0 +1,342 @@
+# Copyright (C) 2026 
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Lídmo 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/lidmo\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-18T22:57:29+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: lidmo\n"
+
+#. Plugin Name of the plugin
+#: lidmo.php
+#: src/Admin/ConnectionPage.php:93
+msgid "Lídmo"
+msgstr ""
+
+#. Description of the plugin
+#: lidmo.php
+msgid "Conecta o seu site WordPress ao Lídmo."
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:83
+#: src/Admin/RulesPage.php:97
+#: src/Admin/SendLogPage.php:50
+msgid "You do not have permission to access this page."
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:96
+msgid "API key"
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:98
+msgid "Current key:"
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:105
+msgid "Save key"
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:109
+msgid "Connection"
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:114
+msgid "Test connection"
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:118
+msgid "Default sender"
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:121
+msgid "No active WhatsApp sender available."
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:134
+msgid "Save sender"
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:139
+msgid "Delivery webhook"
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:142
+msgid "Endpoint:"
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:147
+msgid "Register webhook"
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:241
+#: src/Admin/RulesPage.php:559
+msgid "You do not have permission to do this."
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:321
+msgid "Connected."
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:323
+msgid "Invalid API key."
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:325
+msgid "Billing issue: check your Lídmo account."
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:327
+msgid "Could not reach Lídmo. Try again."
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:329
+msgid "Not tested yet."
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:337
+msgid "Registered."
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:339
+msgid "Registration failed (the site must be served over HTTPS)."
+msgstr ""
+
+#: src/Admin/ConnectionPage.php:341
+msgid "Not registered."
+msgstr ""
+
+#: src/Admin/RulesPage.php:78
+#: src/Admin/RulesPage.php:79
+msgid "Rules"
+msgstr ""
+
+#: src/Admin/RulesPage.php:100
+msgid "Lídmo rules"
+msgstr ""
+
+#: src/Admin/RulesPage.php:125
+msgid "Existing rules"
+msgstr ""
+
+#: src/Admin/RulesPage.php:128
+msgid "No rules yet."
+msgstr ""
+
+#: src/Admin/RulesPage.php:134
+#: src/Admin/SendLogPage.php:64
+msgid "Trigger"
+msgstr ""
+
+#: src/Admin/RulesPage.php:134
+#: src/Admin/SendLogPage.php:65
+msgid "Template"
+msgstr ""
+
+#: src/Admin/RulesPage.php:134
+#: src/Admin/RulesPage.php:280
+msgid "Active"
+msgstr ""
+
+#: src/Admin/RulesPage.php:134
+msgid "Actions"
+msgstr ""
+
+#: src/Admin/RulesPage.php:146
+msgid "Yes"
+msgstr ""
+
+#: src/Admin/RulesPage.php:146
+msgid "No"
+msgstr ""
+
+#: src/Admin/RulesPage.php:147
+msgid "Edit"
+msgstr ""
+
+#: src/Admin/RulesPage.php:148
+msgid "Toggle active"
+msgstr ""
+
+#: src/Admin/RulesPage.php:148
+msgid "Delete"
+msgstr ""
+
+#: src/Admin/RulesPage.php:169
+msgid "Edit rule"
+msgstr ""
+
+#: src/Admin/RulesPage.php:169
+msgid "New rule"
+msgstr ""
+
+#: src/Admin/RulesPage.php:191
+msgid "Continue"
+msgstr ""
+
+#: src/Admin/RulesPage.php:235
+#: src/Admin/SendLogPage.php:64
+msgid "Recipient"
+msgstr ""
+
+#: src/Admin/RulesPage.php:241
+msgid "Phone number"
+msgstr ""
+
+#: src/Admin/RulesPage.php:243
+msgid "Meta key"
+msgstr ""
+
+#: src/Admin/RulesPage.php:246
+msgid "Template variables"
+msgstr ""
+
+#: src/Admin/RulesPage.php:248
+msgid "This template has no variables."
+msgstr ""
+
+#: src/Admin/RulesPage.php:259
+msgid "Trigger data"
+msgstr ""
+
+#: src/Admin/RulesPage.php:260
+msgid "Fixed text"
+msgstr ""
+
+#: src/Admin/RulesPage.php:270
+#: src/Admin/SendLogPage.php:65
+msgid "Sender"
+msgstr ""
+
+#: src/Admin/RulesPage.php:271
+msgid "Account default"
+msgstr ""
+
+#: src/Admin/RulesPage.php:281
+msgid "Save rule"
+msgstr ""
+
+#: src/Admin/RulesPage.php:293
+msgid "Rule not found."
+msgstr ""
+
+#: src/Admin/RulesPage.php:301
+msgid "Unknown or unavailable trigger."
+msgstr ""
+
+#: src/Admin/RulesPage.php:312
+msgid "Could not load templates or senders from Lídmo. Try again."
+msgstr ""
+
+#: src/Admin/RulesPage.php:318
+msgid "Template not found."
+msgstr ""
+
+#: src/Admin/RulesPage.php:323
+msgid "Only approved templates can be used."
+msgstr ""
+
+#: src/Admin/RulesPage.php:343
+msgid "The chosen sender is not an active WhatsApp sender."
+msgstr ""
+
+#: src/Admin/RulesPage.php:373
+msgid "Could not save the rule."
+msgstr ""
+
+#: src/Admin/RulesPage.php:400
+msgid "Could not update the rule."
+msgstr ""
+
+#: src/Admin/RulesPage.php:414
+msgid "Choose a valid recipient source."
+msgstr ""
+
+#: src/Admin/RulesPage.php:424
+msgid "Enter a valid phone number."
+msgstr ""
+
+#: src/Admin/RulesPage.php:432
+msgid "Enter a valid meta key."
+msgstr ""
+
+#. translators: %s: template variable label
+#: src/Admin/RulesPage.php:462
+#, php-format
+msgid "%s: unknown trigger variable."
+msgstr ""
+
+#. translators: %s: template variable label
+#: src/Admin/RulesPage.php:474
+#, php-format
+msgid "%s: a value is required."
+msgstr ""
+
+#. translators: %d: placeholder number in the template body
+#: src/Admin/RulesPage.php:509
+#, php-format
+msgid "Body {{%d}}"
+msgstr ""
+
+#: src/Admin/RulesPage.php:516
+msgid "Text headers with more than one variable are not supported."
+msgstr ""
+
+#: src/Admin/RulesPage.php:519
+msgid "Header variable"
+msgstr ""
+
+#: src/Admin/RulesPage.php:522
+msgid "Header media link"
+msgstr ""
+
+#: src/Admin/RulesPage.php:524
+msgid "Unsupported header format."
+msgstr ""
+
+#. translators: %d: button position (1-based)
+#: src/Admin/RulesPage.php:530
+#, php-format
+msgid "Button %d URL variable"
+msgstr ""
+
+#. translators: %d: button position (1-based)
+#: src/Admin/RulesPage.php:532
+#, php-format
+msgid "Button %d payload (optional)"
+msgstr ""
+
+#: src/Admin/SendLogPage.php:39
+#: src/Admin/SendLogPage.php:40
+msgid "Send log"
+msgstr ""
+
+#: src/Admin/SendLogPage.php:55
+msgid "Lídmo send log"
+msgstr ""
+
+#: src/Admin/SendLogPage.php:57
+msgid "No messages sent yet."
+msgstr ""
+
+#: src/Admin/SendLogPage.php:64
+msgid "Date (UTC)"
+msgstr ""
+
+#: src/Admin/SendLogPage.php:65
+msgid "State"
+msgstr ""
+
+#. translators: %d: total number of messages
+#: src/Admin/SendLogPage.php:102
+#, php-format
+msgid "%d message"
+msgid_plural "%d messages"
+msgstr[0] ""
+msgstr[1] ""

@@ -31,6 +31,9 @@ final class Plugin
     /** @var bool */
     private static $booted = false;
 
+    /** @var string Absolute path of the main plugin file. */
+    private static $pluginFile = '';
+
     /**
      * Wires the plugin into WordPress. Safe to call more than once.
      */
@@ -39,10 +42,20 @@ final class Plugin
         if (self::$booted) {
             return;
         }
-        self::$booted = true;
+        self::$booted     = true;
+        self::$pluginFile = $pluginFile;
 
         register_activation_hook($pluginFile, [self::class, 'activate']);
+        add_action('init', [self::class, 'loadTextdomain']);
         add_action('plugins_loaded', [new self(), 'register']);
+    }
+
+    /**
+     * Loads the plugin translations (languages/lidmo-<locale>.mo).
+     */
+    public static function loadTextdomain(): void
+    {
+        load_plugin_textdomain('lidmo', false, dirname(plugin_basename(self::$pluginFile)) . '/languages');
     }
 
     /**

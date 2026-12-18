@@ -459,7 +459,7 @@ final class RulesPage
             if ('var' === $kind) {
                 $value = isset($in['var']) && is_string($in['var']) ? sanitize_text_field($in['var']) : '';
                 if ('' !== $value && !array_key_exists($value, $vars)) {
-                    $this->errors[] = sprintf(__('%s: unknown trigger variable.', 'lidmo'), $label);
+                    $this->errors[] = sprintf(/* translators: %s: template variable label */ __('%s: unknown trigger variable.', 'lidmo'), $label);
                     continue;
                 }
             } elseif ('literal' === $kind) {
@@ -471,7 +471,7 @@ final class RulesPage
 
             if ('' === $kind || '' === $value) {
                 if (!empty($slot['required'])) {
-                    $this->errors[] = sprintf(__('%s: a value is required.', 'lidmo'), $label);
+                    $this->errors[] = sprintf(/* translators: %s: template variable label */ __('%s: a value is required.', 'lidmo'), $label);
                 }
                 continue; // optional (quick-reply) button left empty
             }
@@ -506,7 +506,7 @@ final class RulesPage
             if ('BODY' === $type) {
                 $idx = $this->placeholders((string) ($c['text'] ?? ''));
                 foreach ($idx as $n) {
-                    $slots[] = ['key' => 'body.' . $n, 'label' => sprintf(__('Body {{%d}}', 'lidmo'), $n), 'required' => true];
+                    $slots[] = ['key' => 'body.' . $n, 'label' => sprintf(/* translators: %d: placeholder number in the template body */ __('Body {{%d}}', 'lidmo'), $n), 'required' => true];
                 }
             } elseif ('HEADER' === $type) {
                 $format = strtoupper((string) ($c['format'] ?? 'TEXT'));
@@ -527,9 +527,9 @@ final class RulesPage
                 foreach (array_values((array) ($c['buttons'] ?? [])) as $i => $b) {
                     $bt = is_array($b) ? strtoupper((string) ($b['type'] ?? '')) : '';
                     if ('URL' === $bt && [] !== $this->placeholders((string) ($b['url'] ?? ''))) {
-                        $slots[] = ['key' => 'button.' . $i, 'label' => sprintf(__('Button %d URL variable', 'lidmo'), $i + 1), 'required' => true];
+                        $slots[] = ['key' => 'button.' . $i, 'label' => sprintf(/* translators: %d: button position (1-based) */ __('Button %d URL variable', 'lidmo'), $i + 1), 'required' => true];
                     } elseif ('QUICK_REPLY' === $bt) {
-                        $slots[] = ['key' => 'button.' . $i, 'label' => sprintf(__('Button %d payload (optional)', 'lidmo'), $i + 1), 'required' => false];
+                        $slots[] = ['key' => 'button.' . $i, 'label' => sprintf(/* translators: %d: button position (1-based) */ __('Button %d payload (optional)', 'lidmo'), $i + 1), 'required' => false];
                     }
                 }
             }
