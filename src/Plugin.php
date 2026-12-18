@@ -17,8 +17,12 @@ use Lidmo\Persistence\RulesRepository;
 use Lidmo\Persistence\SendLogRepository;
 use Lidmo\Settings\Credentials;
 use Lidmo\Support\MigrationRegistry;
+use Lidmo\Triggers\Cf7MailSentTrigger;
+use Lidmo\Triggers\CustomHookTrigger;
 use Lidmo\Triggers\TriggerRegistry;
 use Lidmo\Triggers\UserRegisterTrigger;
+use Lidmo\Triggers\WooNewOrderTrigger;
+use Lidmo\Triggers\WooOrderStatusChangedTrigger;
 use Lidmo\Webhook\SignatureVerifier;
 use Lidmo\Webhook\WebhookController;
 
@@ -58,6 +62,19 @@ final class Plugin
 
         $registry = new TriggerRegistry();
         $registry->register(new UserRegisterTrigger());
+        $registry->register(new WooNewOrderTrigger());
+        $registry->register(new WooOrderStatusChangedTrigger());
+        $registry->register(new Cf7MailSentTrigger());
+        // Admin escape hatch: configs stored by a (future) settings UI.
+        $custom = get_option('lidmo_custom_hooks', []);
+        foreach (is_array($custom) ? $custom : [] as $config) {
+            if (is_array($config)) {
+                $trigger = new CustomHookTrigger($config);
+                if ($trigger->isAvailable()) {
+                    $registry->register($trigger);
+                }
+            }
+        }
 
         $rules    = new RulesRepository();
         $log      = new SendLogRepository();
