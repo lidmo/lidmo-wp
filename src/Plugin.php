@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lidmo;
 
+use Lidmo\Admin\ConnectionPage;
 use Lidmo\Api\Client;
 use Lidmo\Dispatch\Dispatcher;
 use Lidmo\Dispatch\Queue\QueueFactory;
@@ -68,6 +69,10 @@ final class Plugin
 
         $webhook = new WebhookController(new Credentials(), $log, new SignatureVerifier());
         add_action('rest_api_init', [$webhook, 'registerRoutes']);
+
+        if (is_admin()) {
+            (new ConnectionPage(new Credentials(), $client))->register();
+        }
 
         $this->registerTriggerHooks($registry, $rules, $dispatch);
     }
