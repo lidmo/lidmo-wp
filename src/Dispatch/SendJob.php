@@ -15,7 +15,7 @@ use Lidmo\Persistence\SendLogStore;
  */
 final class SendJob
 {
-    public const MAX_ATTEMPTS = 3;
+    public const MAX_RETRIES = 3;
 
     /** Backoff (seconds) after the 1st, 2nd failed attempt: 1m, 5m, 30m. */
     private const BACKOFF = [60, 300, 1800];
@@ -47,19 +47,19 @@ final class SendJob
             return;
         }
 
+        // Atomic claim: only one concurrent worker may reach the HTTP call.
+        if (!$this->log->claim($clientReference)) {
+            return;
+        }
+
         try {
-            $resp = $this->client->send($payload);
+            $this->client->send($payload);
         } catch (ApiException $e) {
             $this->handleFailure($clientReference, $e);
             return;
         }
 
-        $extra = [];
-        $id    = $resp['id'] ?? ($resp['message_id'] ?? null);
-        if (is_scalar($id) && '' !== (string) $id) {
-            $extra['provider_message_id'] = (string) $id;
-        }
-        $this->log->advanceState($clientReference, 'accepted', $extra);
+        $this->log->advanceState($clientReference, 'accepted');
     }
 
     private function handleFailure(string $ref, ApiException $e): void
@@ -72,9 +72,11 @@ final class SendJob
             return;
         }
 
+        // 1 initial attempt + 3 delayed retries (60s, 5m, 30m), then terminal.
         $n = $this->log->bumpAttempts($ref);
-        if ($n < self::MAX_ATTEMPTS) {
-            $this->queue->enqueueDelayed($ref, self::BACKOFF[$n - 1] ?? 1800);
+        if ($n >= 1 && $n <= self::MAX_RETRIES) {
+            $this->log->release($ref);
+            $this->queue->enqueueDelayed($ref, self::BACKOFF[$n - 1]);
             return;
         }
 

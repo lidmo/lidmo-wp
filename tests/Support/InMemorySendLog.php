@@ -38,9 +38,29 @@ final class InMemorySendLog implements SendLogStore
         if (!isset($this->rows[$ref]) || in_array($this->rows[$ref]['state'], ['invalid', 'failed'], true)) {
             return;
         }
+        if ('accepted' === $state || 'failed' === $state || 'invalid' === $state) {
+            $this->rows[$ref]['payload'] = null;
+        }
         $this->rows[$ref] = array_merge($this->rows[$ref], array_filter($extra, static function ($v) {
             return null !== $v;
         }), ['state' => $state]);
+    }
+
+    public function claim(string $ref): bool
+    {
+        if (!isset($this->rows[$ref]) || 'pending' !== $this->rows[$ref]['state']) {
+            return false;
+        }
+        $this->rows[$ref]['state'] = 'sending';
+
+        return true;
+    }
+
+    public function release(string $ref): void
+    {
+        if (isset($this->rows[$ref]) && 'sending' === $this->rows[$ref]['state']) {
+            $this->rows[$ref]['state'] = 'pending';
+        }
     }
 
     public function bumpAttempts(string $ref): int

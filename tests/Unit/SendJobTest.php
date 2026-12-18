@@ -56,13 +56,13 @@ final class SendJobTest extends TestCase
 
     public function test_success_sends_stored_payload_and_marks_accepted(): void
     {
-        $sender = $this->sender(['id' => 'msg-9']);
+        $sender = $this->sender(['status' => 'accepted']);
         (new SendJob($this->log, $sender, $this->queue))->run('ref-1');
 
         $this->assertSame(1, $sender->calls);
         $this->assertSame('5511912344321', $sender->payloads[0]['to']);
         $this->assertSame('accepted', $this->log->rows['ref-1']['state']);
-        $this->assertSame('msg-9', $this->log->rows['ref-1']['provider_message_id']);
+        $this->assertNull($this->log->rows['ref-1']['payload']);
     }
 
     public function test_non_json_2xx_body_still_marks_accepted(): void
@@ -85,6 +85,7 @@ final class SendJobTest extends TestCase
         $this->assertSame([], $this->queue->delayed);
         $this->assertSame([], $this->queue->enqueued);
         $this->assertSame(0, $this->log->rows['ref-1']['attempts']);
+        $this->assertNull($this->log->rows['ref-1']['payload']);
     }
 
     /** @return array<string, array{0: string, 1: int}> */
@@ -113,7 +114,7 @@ final class SendJobTest extends TestCase
         $this->assertSame(['ref-1', 300], $this->queue->delayed[1]);
     }
 
-    public function test_third_transient_failure_marks_failed(): void
+    public function test_transient_failures_use_all_three_backoffs_then_fail(): void
     {
         $sender = $this->sender(new ApiException(ApiException::KIND_TRANSIENT, 'boom', null, 503));
         $job    = new SendJob($this->log, $sender, $this->queue);
@@ -121,14 +122,26 @@ final class SendJobTest extends TestCase
         $job->run('ref-1');
         $job->run('ref-1');
         $job->run('ref-1');
+        $this->assertSame('pending', $this->log->rows['ref-1']['state']);
+        $this->assertSame([['ref-1', 60], ['ref-1', 300], ['ref-1', 1800]], $this->queue->delayed);
 
+        $job->run('ref-1'); // 4th attempt (1 initial + 3 retries)
         $this->assertSame('failed', $this->log->rows['ref-1']['state']);
         $this->assertSame('transient retries exhausted', $this->log->rows['ref-1']['error_title']);
-        $this->assertCount(2, $this->queue->delayed);
+        $this->assertNull($this->log->rows['ref-1']['payload']);
+        $this->assertCount(3, $this->queue->delayed);
 
-        // further runs never re-send
-        $job->run('ref-1');
-        $this->assertSame(3, $sender->calls);
+        $job->run('ref-1'); // never re-sends
+        $this->assertSame(4, $sender->calls);
+    }
+
+    public function test_already_claimed_row_is_not_sent(): void
+    {
+        $this->log->claim('ref-1'); // another worker got it
+        $sender = $this->sender(['status' => 'accepted']);
+        (new SendJob($this->log, $sender, $this->queue))->run('ref-1');
+
+        $this->assertSame(0, $sender->calls);
     }
 
     public function test_row_not_pending_is_never_resent(): void

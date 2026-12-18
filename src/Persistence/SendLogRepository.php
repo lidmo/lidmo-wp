@@ -13,10 +13,11 @@ final class SendLogRepository implements SendLogStore
     /** Progressive states, lowest to highest. */
     private const RANK = [
         'pending'   => 0,
-        'accepted'  => 1,
-        'sent'      => 2,
-        'delivered' => 3,
-        'read'      => 4,
+        'sending'   => 1,
+        'accepted'  => 2,
+        'sent'      => 3,
+        'delivered' => 4,
+        'read'      => 5,
     ];
 
     /** Terminal states: never overwritten once set. */
@@ -140,6 +141,11 @@ final class SendLogRepository implements SendLogStore
 
         $sets   = ['state = %s', 'updated_at = %s'];
         $params = [$state, gmdate('Y-m-d H:i:s')];
+        // The payload holds the full recipient number: drop it once the send
+        // is resolved (it is only needed while pending/sending).
+        if ($isTerminal || 'accepted' === $state) {
+            $sets[] = 'payload = NULL';
+        }
         foreach (self::EXTRA_COLUMNS as $col) {
             if (array_key_exists($col, $extra) && null !== $extra[$col]) {
                 $sets[]   = $col . ' = %s';
@@ -167,6 +173,45 @@ final class SendLogRepository implements SendLogStore
 
         $sql = 'UPDATE ' . $this->table() . ' SET ' . implode(', ', $sets) . ' WHERE ' . implode(' AND ', $where);
         $wpdb->query($wpdb->prepare($sql, $params));
+    }
+
+    /**
+     * Atomically claims a pending row for sending. Exactly one concurrent
+     * caller wins (single conditional UPDATE).
+     */
+    public function claim(string $ref): bool
+    {
+        global $wpdb;
+
+        $wpdb->query(
+            $wpdb->prepare(
+                'UPDATE ' . $this->table() . ' SET state = %s, updated_at = %s WHERE client_reference = %s AND state = %s',
+                'sending',
+                gmdate('Y-m-d H:i:s'),
+                $ref,
+                'pending'
+            )
+        );
+
+        return 1 === (int) $wpdb->rows_affected;
+    }
+
+    /**
+     * Returns a claimed ('sending') row to 'pending' so a retry can claim it.
+     */
+    public function release(string $ref): void
+    {
+        global $wpdb;
+
+        $wpdb->query(
+            $wpdb->prepare(
+                'UPDATE ' . $this->table() . ' SET state = %s, updated_at = %s WHERE client_reference = %s AND state = %s',
+                'pending',
+                gmdate('Y-m-d H:i:s'),
+                $ref,
+                'sending'
+            )
+        );
     }
 
     /**

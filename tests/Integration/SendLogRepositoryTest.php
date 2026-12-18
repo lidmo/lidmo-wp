@@ -61,6 +61,48 @@ final class SendLogRepositoryTest extends WP_UnitTestCase
         $this->assertNull($this->repo->findByClientReference('without')['payload']);
     }
 
+    public function test_claim_is_atomic_and_advance_works_from_sending(): void
+    {
+        $json = json_encode(['to' => '5511912344321']);
+        $this->repo->insertPending($this->row('c1', ['payload' => $json]));
+
+        $this->assertTrue($this->repo->claim('c1'));
+        $this->assertFalse($this->repo->claim('c1'));
+        $r = $this->repo->findByClientReference('c1');
+        $this->assertSame('sending', $r['state']);
+        $this->assertSame($json, $r['payload']);
+
+        $this->repo->advanceState('c1', 'accepted');
+        $r = $this->repo->findByClientReference('c1');
+        $this->assertSame('accepted', $r['state']);
+        $this->assertNull($r['payload']);
+        $this->assertFalse($this->repo->claim('c1'));
+    }
+
+    public function test_release_returns_sending_row_to_pending_for_retry(): void
+    {
+        $json = json_encode(['to' => '5511912344321']);
+        $this->repo->insertPending($this->row('c2', ['payload' => $json]));
+        $this->repo->claim('c2');
+        $this->repo->release('c2');
+
+        $r = $this->repo->findByClientReference('c2');
+        $this->assertSame('pending', $r['state']);
+        $this->assertSame($json, $r['payload']);
+        $this->assertTrue($this->repo->claim('c2'));
+    }
+
+    public function test_failed_scrubs_payload(): void
+    {
+        $this->repo->insertPending($this->row('c3', ['payload' => '{"to":"1"}']));
+        $this->repo->claim('c3');
+        $this->repo->advanceState('c3', 'failed', ['error_title' => 'x']);
+
+        $r = $this->repo->findByClientReference('c3');
+        $this->assertSame('failed', $r['state']);
+        $this->assertNull($r['payload']);
+    }
+
     public function test_invalid_row_is_stored_with_reason_and_stays_invalid(): void
     {
         $this->assertTrue($this->repo->insertPending($this->row('bad', ['state' => 'invalid', 'error_title' => 'invalid phone number'])));
