@@ -1,0 +1,35 @@
+{
+    "name": "lidmo/lidmo-wp",
+    "description": "Lidmo WordPress plugin",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=7.4"
+    },
+    "require-dev": {
+        "brain/monkey": "^2.6",
+        "phpunit/phpunit": "^10",
+        "yoast/phpunit-polyfills": "^2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Lidmo\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Lidmo\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "scripts": {
+        "test:unit": "phpunit --testsuite unit",
+        "test:integration": "npx --yes @wordpress/env run tests-cli --env-cwd=wp-content/plugins/lidmo vendor/bin/phpunit --testsuite integration",
+        "test": [
+            "@test:unit",
+            "@test:integration"
+        ]
+    }
+}
