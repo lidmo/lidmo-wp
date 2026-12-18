@@ -117,6 +117,18 @@ final class CustomHookTrigger implements TriggerInterface
             $j = function_exists('wp_json_encode') ? wp_json_encode($value) : json_encode($value);
             return is_string($j) ? $j : '';
         }
+        if (is_object($value)) {
+            $class = get_class($value);
+            $id = null;
+            if (method_exists($value, 'get_id')) {
+                $id = $value->get_id();
+            } elseif (isset($value->ID)) {
+                $id = $value->ID;
+            } elseif (isset($value->id)) {
+                $id = $value->id;
+            }
+            return is_scalar($id) && '' !== (string) $id ? $class . '#' . $id : $class;
+        }
         return '';
     }
 }

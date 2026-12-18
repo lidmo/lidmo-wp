@@ -66,8 +66,15 @@ final class Cf7MailSentTrigger implements TriggerInterface
         $formId = is_object($form) && method_exists($form, 'id') ? $form->id() : null;
 
         $posted = [];
+        $submittedAt = (string) time();
         if (class_exists('WPCF7_Submission')) {
             $submission = \WPCF7_Submission::get_instance();
+            if (is_object($submission) && method_exists($submission, 'get_meta')) {
+                $ts = $submission->get_meta('timestamp');
+                if (is_scalar($ts) && '' !== (string) $ts) {
+                    $submittedAt = (string) $ts;
+                }
+            }
             if (is_object($submission) && method_exists($submission, 'get_posted_data')) {
                 $data = $submission->get_posted_data();
                 if (is_array($data)) {
@@ -83,7 +90,7 @@ final class Cf7MailSentTrigger implements TriggerInterface
             $variables['form.' . $key] = $value;
         }
 
-        return ['variables' => $variables, 'context' => ['form_id' => $formId, 'posted' => $posted]];
+        return ['variables' => $variables, 'context' => ['form_id' => $formId, 'submitted_at' => $submittedAt, 'posted' => $posted]];
     }
 
     public function resolvePhone(string $sourceId, array $sourceConfig, array $context): ?string

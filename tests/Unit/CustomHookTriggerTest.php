@@ -80,7 +80,7 @@ final class CustomHookTriggerTest extends TestCase
         $out = $this->make()->extract(['a', null, new \stdClass(), 'extra']);
         $this->assertSame('a', $out['variables']['arg.0']);
         $this->assertSame('', $out['variables']['arg.1']);
-        $this->assertSame('', $out['variables']['arg.2']);
+        $this->assertSame('stdClass', $out['variables']['arg.2']);
         $this->assertArrayNotHasKey('arg.3', $out['variables']);
     }
 
@@ -95,5 +95,27 @@ final class CustomHookTriggerTest extends TestCase
         $this->assertNull($t->resolvePhone('arg', [], $ctx));
         $this->assertSame('5511900000000', $t->resolvePhone('fixed', ['number' => '5511900000000'], $ctx));
         $this->assertNull($t->resolvePhone('fixed', [], $ctx));
+    }
+
+    public function testDistinctObjectArgsGiveDistinctContext(): void
+    {
+        $t = $this->make();
+        $p1 = (object) ['ID' => 123];
+        $p2 = (object) ['ID' => 124];
+        $a = $t->extract(['publish', 'draft', $p1])['context']['args'];
+        $b = $t->extract(['publish', 'draft', $p2])['context']['args'];
+
+        $this->assertSame('stdClass#123', $a[2]);
+        $this->assertNotSame($a, $b);
+    }
+
+    public function testObjectIdentityPrefersGetIdThenIdThenClass(): void
+    {
+        $withGetId = new class { public function get_id() { return 9; } };
+        $withLower = (object) ['id' => 5];
+        $out = $this->make()->extract([$withGetId, $withLower, new \stdClass()]);
+        $this->assertStringEndsWith('#9', $out['variables']['arg.0']);
+        $this->assertSame('stdClass#5', $out['variables']['arg.1']);
+        $this->assertSame('stdClass', $out['variables']['arg.2']);
     }
 }

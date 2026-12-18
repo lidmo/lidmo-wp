@@ -79,7 +79,21 @@ final class WooOrderStatusChangedTrigger implements TriggerInterface
         // new_status is the per-occurrence discriminator: the dedup
         // client_reference hashes the context, so each transition of the same
         // order must differ or later transitions would be dropped.
-        return ['variables' => $variables, 'context' => ['order_id' => $orderId, 'new_status' => $new]];
+        // changed_at (order modified time) distinguishes repeat transitions
+        // (completed -> refunded -> completed) yet is stable if the same hook
+        // fires twice for one save.
+        $changedAt = '';
+        if (null !== $order && method_exists($order, 'get_date_modified')) {
+            $dt = $order->get_date_modified();
+            if (is_object($dt) && method_exists($dt, 'getTimestamp')) {
+                $changedAt = (string) $dt->getTimestamp();
+            }
+        }
+
+        return [
+            'variables' => $variables,
+            'context' => ['order_id' => $orderId, 'new_status' => $new, 'old_status' => $old, 'changed_at' => $changedAt],
+        ];
     }
 
     public function resolvePhone(string $sourceId, array $sourceConfig, array $context): ?string

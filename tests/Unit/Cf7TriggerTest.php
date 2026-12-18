@@ -23,10 +23,11 @@ final class Cf7TriggerTest extends TestCase
         parent::tearDown();
     }
 
-    private function submit(array $posted): void
+    private function submit(array $posted, ?int $ts = 1700000000): void
     {
         $s = new \WPCF7_Submission();
         $s->posted = $posted;
+        $s->meta = null === $ts ? [] : ['timestamp' => $ts];
         \WPCF7_Submission::$instance = $s;
     }
 
@@ -97,5 +98,29 @@ final class Cf7TriggerTest extends TestCase
         $this->assertNull($t->resolvePhone('form_field', [], $ctx));
         $this->assertSame('5511900000000', $t->resolvePhone('fixed', ['number' => '5511900000000'], $ctx));
         $this->assertNull($t->resolvePhone('fixed', [], $ctx));
+    }
+
+    public function testSameDataDifferentTimestampGivesDifferentContext(): void
+    {
+        $t = new Cf7MailSentTrigger();
+        $data = ['your-tel' => '11900000000'];
+
+        $this->submit($data, 1700000000);
+        $a = $t->extract([$this->form(5)])['context'];
+        $this->submit($data, 1700000050);
+        $b = $t->extract([$this->form(5)])['context'];
+        $this->submit($data, 1700000000);
+        $c = $t->extract([$this->form(5)])['context'];
+
+        $this->assertNotSame(json_encode($a), json_encode($b));
+        $this->assertSame('1700000000', $a['submitted_at']);
+        $this->assertSame(json_encode($a), json_encode($c));
+    }
+
+    public function testMissingTimestampFallsBackToNow(): void
+    {
+        $this->submit(['a' => 'b'], null);
+        $ctx = (new Cf7MailSentTrigger())->extract([$this->form(5)])['context'];
+        $this->assertGreaterThan(1600000000, (int) $ctx['submitted_at']);
     }
 }

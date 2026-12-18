@@ -11,6 +11,14 @@ class WPCF7_Submission
     /** @var array<string, mixed>|null */
     public $posted = [];
 
+    /** @var array<string, mixed> */
+    public $meta = [];
+
+    public function get_meta($name)
+    {
+        return $this->meta[$name] ?? null;
+    }
+
     public static function get_instance()
     {
         return self::$instance;

@@ -154,7 +154,7 @@ final class WooTriggersTest extends TestCase
 
         $out = $t->extract([99, 'a', 'b', null]);
         $this->assertSame([], $out['variables']);
-        $this->assertSame(['order_id' => 99, 'new_status' => 'b'], $out['context']);
+        $this->assertSame(['order_id' => 99, 'new_status' => 'b', 'old_status' => 'a', 'changed_at' => ''], $out['context']);
 
         $out = $t->extract([]);
         $this->assertSame([], $out['variables']);
@@ -170,5 +170,32 @@ final class WooTriggersTest extends TestCase
         $this->assertSame('(11) 90000-0000', $t->resolvePhone('order_phone', [], ['order_id' => 7, 'new_status' => 'x']));
         $this->assertSame('5511900000000', $t->resolvePhone('fixed', ['number' => '5511900000000'], []));
         $this->assertNull($t->resolvePhone('order_phone', [], ['order_id' => 1]));
+    }
+
+    public function testRepeatTransitionToSameStatusGivesDifferentContext(): void
+    {
+        $mk = function (int $ts): object {
+            return new class($ts) {
+                private $ts;
+                public function __construct(int $ts) { $this->ts = $ts; }
+                public function get_date_modified()
+                {
+                    $ts = $this->ts;
+                    return new class($ts) {
+                        private $ts;
+                        public function __construct(int $ts) { $this->ts = $ts; }
+                        public function getTimestamp() { return $this->ts; }
+                    };
+                }
+            };
+        };
+        $t = new WooOrderStatusChangedTrigger();
+        $first = $t->extract([7, 'refunded', 'completed', $mk(1700000000)])['context'];
+        $second = $t->extract([7, 'refunded', 'completed', $mk(1700009999)])['context'];
+        $dup = $t->extract([7, 'refunded', 'completed', $mk(1700000000)])['context'];
+
+        $this->assertSame('1700000000', $first['changed_at']);
+        $this->assertNotSame(json_encode($first), json_encode($second));
+        $this->assertSame(json_encode($first), json_encode($dup));
     }
 }
