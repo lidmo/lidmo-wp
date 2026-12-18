@@ -143,7 +143,7 @@ final class SendLogRepository implements SendLogStore
         $params = [$state, gmdate('Y-m-d H:i:s')];
         // The payload holds the full recipient number: drop it once the send
         // is resolved (it is only needed while pending/sending).
-        if ($isTerminal || 'accepted' === $state) {
+        if ($isTerminal || in_array($state, ['accepted', 'sent', 'delivered', 'read'], true)) {
             $sets[] = 'payload = NULL';
         }
         foreach (self::EXTRA_COLUMNS as $col) {

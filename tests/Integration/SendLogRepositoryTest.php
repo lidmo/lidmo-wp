@@ -103,6 +103,19 @@ final class SendLogRepositoryTest extends WP_UnitTestCase
         $this->assertNull($r['payload']);
     }
 
+    public function test_delivered_scrubs_payload_but_sending_keeps_it(): void
+    {
+        $this->repo->insertPending($this->row('c4', ['payload' => '{"to":"1"}']));
+        $this->repo->claim('c4');
+        $this->assertNotNull($this->repo->findByClientReference('c4')['payload']);
+
+        $this->repo->advanceState('c4', 'delivered', ['provider_message_id' => 'wamid.X']);
+
+        $r = $this->repo->findByClientReference('c4');
+        $this->assertSame('delivered', $r['state']);
+        $this->assertNull($r['payload']);
+    }
+
     public function test_invalid_row_is_stored_with_reason_and_stays_invalid(): void
     {
         $this->assertTrue($this->repo->insertPending($this->row('bad', ['state' => 'invalid', 'error_title' => 'invalid phone number'])));

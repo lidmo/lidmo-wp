@@ -16,6 +16,8 @@ use Lidmo\Settings\Credentials;
 use Lidmo\Support\MigrationRegistry;
 use Lidmo\Triggers\TriggerRegistry;
 use Lidmo\Triggers\UserRegisterTrigger;
+use Lidmo\Webhook\SignatureVerifier;
+use Lidmo\Webhook\WebhookController;
 
 final class Plugin
 {
@@ -63,6 +65,9 @@ final class Plugin
 
         // Background callback for both Action Scheduler and WP-Cron.
         add_action(QueueInterface::HOOK, [$job, 'run'], 10, 1);
+
+        $webhook = new WebhookController(new Credentials(), $log, new SignatureVerifier());
+        add_action('rest_api_init', [$webhook, 'registerRoutes']);
 
         $this->registerTriggerHooks($registry, $rules, $dispatch);
     }
