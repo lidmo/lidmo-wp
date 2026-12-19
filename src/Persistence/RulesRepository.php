@@ -22,7 +22,7 @@ final class RulesRepository implements RuleReader
     {
         global $wpdb;
 
-        $rows = $wpdb->get_results('SELECT * FROM ' . $this->table() . ' ORDER BY id ASC', ARRAY_A);
+        $rows = $wpdb->get_results('SELECT * FROM ' . $this->table() . ' ORDER BY id ASC', ARRAY_A); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is a safe internal identifier ($wpdb->prefix + constant); no user input in the query.
 
         return array_map([$this, 'hydrate'], is_array($rows) ? $rows : []);
     }
@@ -36,7 +36,7 @@ final class RulesRepository implements RuleReader
 
         $rows = $wpdb->get_results(
             $wpdb->prepare(
-                'SELECT * FROM ' . $this->table() . ' WHERE trigger_id = %s AND active = 1 ORDER BY id ASC',
+                'SELECT * FROM ' . $this->table() . ' WHERE trigger_id = %s AND active = 1 ORDER BY id ASC', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is a safe internal identifier ($wpdb->prefix + constant); the value is prepared.
                 $triggerId
             ),
             ARRAY_A
@@ -53,7 +53,7 @@ final class RulesRepository implements RuleReader
         global $wpdb;
 
         $row = $wpdb->get_row(
-            $wpdb->prepare('SELECT * FROM ' . $this->table() . ' WHERE id = %d', $id),
+            $wpdb->prepare('SELECT * FROM ' . $this->table() . ' WHERE id = %d', $id), // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is a safe internal identifier ($wpdb->prefix + constant); the value is prepared.
             ARRAY_A
         );
 
@@ -91,6 +91,7 @@ final class RulesRepository implements RuleReader
         if ($id > 0) {
             $result = $wpdb->update($this->table(), $data, ['id' => $id], $formats, ['%d']);
             if (false === $result) {
+                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal persistence error; caught and shown via esc_html() at the admin-notice render site, never echoed raw.
                 throw new RuntimeException('Could not update rule: ' . $wpdb->last_error);
             }
 
@@ -101,6 +102,7 @@ final class RulesRepository implements RuleReader
         $formats[]          = '%s';
         $result             = $wpdb->insert($this->table(), $data, $formats);
         if (false === $result || (int) $wpdb->insert_id <= 0) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal persistence error; caught and shown via esc_html() at the admin-notice render site, never echoed raw.
             throw new RuntimeException('Could not insert rule: ' . $wpdb->last_error);
         }
 

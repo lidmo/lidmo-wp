@@ -53,6 +53,7 @@ final class TemplateMessageBuilder
                     $component = null;
                     break;
                 default:
+                    // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Validation message in a pure (no-WordPress) builder, caught and escaped before any output.
                     throw new ValidationException(sprintf('Unknown template component type "%s".', $type));
             }
 
@@ -88,11 +89,8 @@ final class TemplateMessageBuilder
         $expected = self::placeholderCount((string) ($def['text'] ?? ''));
         $given = isset($values['body']) ? (array) $values['body'] : [];
         if (count($given) !== $expected) {
-            throw new ValidationException(sprintf(
-                'Body expects %d parameter(s), %d given.',
-                $expected,
-                count($given)
-            ));
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Validation message in a pure (no-WordPress) builder, caught and escaped before any output.
+            throw new ValidationException(sprintf('Body expects %d parameter(s), %d given.', $expected, count($given)));
         }
         if ($expected === 0) {
             return null;
@@ -139,11 +137,13 @@ final class TemplateMessageBuilder
         }
 
         if (!isset(self::MEDIA_KINDS[$format])) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Validation message in a pure (no-WordPress) builder, caught and escaped before any output.
             throw new ValidationException(sprintf('Unsupported header format "%s".', $format));
         }
         $kind = self::MEDIA_KINDS[$format];
         if (!is_array($given) || ($given['kind'] ?? null) !== $kind
             || !isset($given['link']) || !is_string($given['link']) || $given['link'] === '') {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Validation message in a pure (no-WordPress) builder, caught and escaped before any output.
             throw new ValidationException(sprintf('Header expects a %s with a non-empty link.', $kind));
         }
 
@@ -181,6 +181,7 @@ final class TemplateMessageBuilder
                 $required = false;
             } else {
                 if ($entry !== null) {
+                    // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Validation message in a pure (no-WordPress) builder, caught and escaped before any output.
                     throw new ValidationException(sprintf('Button %d is static but a value was given.', $index));
                 }
                 continue;
@@ -188,11 +189,13 @@ final class TemplateMessageBuilder
 
             if ($entry === null) {
                 if ($required) {
+                    // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Validation message in a pure (no-WordPress) builder, caught and escaped before any output.
                     throw new ValidationException(sprintf('Button %d requires a value.', $index));
                 }
                 continue;
             }
             if ($entry['sub_type'] !== $subType || !is_scalar($entry['value']) || (string) $entry['value'] === '') {
+                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Validation message in a pure (no-WordPress) builder, caught and escaped before any output.
                 throw new ValidationException(sprintf('Button %d expects a non-empty "%s" value.', $index, $subType));
             }
 

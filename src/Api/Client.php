@@ -70,6 +70,7 @@ final class Client implements MessageSender, ConnectionApi
         $base   = rtrim($this->credentials->apiBaseUrl(), '/');
 
         if (null === $apiKey || '' === $apiKey || '' === $base) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- First arg is a KIND discriminator, not output; message is caught and mapped to a safe string before display.
             throw new ApiException(ApiException::KIND_CONFIG, 'Lidmo API is not configured.');
         }
 
@@ -92,6 +93,7 @@ final class Client implements MessageSender, ConnectionApi
         }
 
         if (is_wp_error($resp)) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- First arg is a KIND discriminator, not output; message is caught and mapped to a safe string before display.
             throw new ApiException(ApiException::KIND_TRANSIENT, 'Could not reach the Lidmo API.');
         }
 
@@ -108,6 +110,7 @@ final class Client implements MessageSender, ConnectionApi
             ? $decoded['message']
             : 'Lidmo API request failed (HTTP ' . $status . ').';
 
+        // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- First arg is a KIND discriminator, not output; message is caught and mapped to a safe string before display.
         throw new ApiException($this->kindFor($status), $message, $code, $status);
     }
 

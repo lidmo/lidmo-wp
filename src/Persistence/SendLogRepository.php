@@ -72,12 +72,12 @@ final class SendLogRepository implements SendLogStore
         $params = array_merge($params, [$now, $now]);
 
         $sql = $wpdb->prepare(
-            'INSERT INTO ' . $this->table() . ' (' . implode(', ', $cols) . ') VALUES (' . implode(', ', $fmts) . ')',
+            'INSERT INTO ' . $this->table() . ' (' . implode(', ', $cols) . ') VALUES (' . implode(', ', $fmts) . ')', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table and column names are safe internal identifiers; all values are prepared.
             $params
         );
 
         $suppress = $wpdb->suppress_errors(true);
-        $result   = $wpdb->query($sql);
+        $result   = $wpdb->query($sql); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPressVIPMinimum.Variables.RestrictedVariables, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $sql is already built via $wpdb->prepare(); table name is a safe internal identifier.
         $error    = (string) $wpdb->last_error;
         $errno    = $this->lastErrno();
         $wpdb->suppress_errors($suppress);
@@ -86,6 +86,7 @@ final class SendLogRepository implements SendLogStore
             if (1062 === $errno || (0 === $errno && false !== stripos($error, 'duplicate entry'))) {
                 return false;
             }
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal persistence error; caught before any output, never echoed raw.
             throw new RuntimeException('Could not insert send log row: ' . $error);
         }
 
@@ -112,7 +113,7 @@ final class SendLogRepository implements SendLogStore
         global $wpdb;
 
         $row = $wpdb->get_row(
-            $wpdb->prepare('SELECT * FROM ' . $this->table() . ' WHERE client_reference = %s', $ref),
+            $wpdb->prepare('SELECT * FROM ' . $this->table() . ' WHERE client_reference = %s', $ref), // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is a safe internal identifier; the value is prepared.
             ARRAY_A
         );
 
@@ -172,7 +173,7 @@ final class SendLogRepository implements SendLogStore
         }
 
         $sql = 'UPDATE ' . $this->table() . ' SET ' . implode(', ', $sets) . ' WHERE ' . implode(' AND ', $where);
-        $wpdb->query($wpdb->prepare($sql, $params));
+        $wpdb->query($wpdb->prepare($sql, $params)); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $sql uses a safe internal table name; all values are passed through $wpdb->prepare().
     }
 
     /**
@@ -185,7 +186,7 @@ final class SendLogRepository implements SendLogStore
 
         $wpdb->query(
             $wpdb->prepare(
-                'UPDATE ' . $this->table() . ' SET state = %s, updated_at = %s WHERE client_reference = %s AND state = %s',
+                'UPDATE ' . $this->table() . ' SET state = %s, updated_at = %s WHERE client_reference = %s AND state = %s', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is a safe internal identifier; all values are prepared.
                 'sending',
                 gmdate('Y-m-d H:i:s'),
                 $ref,
@@ -205,7 +206,7 @@ final class SendLogRepository implements SendLogStore
 
         $wpdb->query(
             $wpdb->prepare(
-                'UPDATE ' . $this->table() . ' SET state = %s, updated_at = %s WHERE client_reference = %s AND state = %s',
+                'UPDATE ' . $this->table() . ' SET state = %s, updated_at = %s WHERE client_reference = %s AND state = %s', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is a safe internal identifier; all values are prepared.
                 'pending',
                 gmdate('Y-m-d H:i:s'),
                 $ref,
@@ -223,7 +224,7 @@ final class SendLogRepository implements SendLogStore
 
         $wpdb->query(
             $wpdb->prepare(
-                'UPDATE ' . $this->table() . ' SET attempts = attempts + 1, updated_at = %s WHERE client_reference = %s',
+                'UPDATE ' . $this->table() . ' SET attempts = attempts + 1, updated_at = %s WHERE client_reference = %s', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is a safe internal identifier; the value is prepared.
                 gmdate('Y-m-d H:i:s'),
                 $ref
             )
@@ -245,10 +246,10 @@ final class SendLogRepository implements SendLogStore
         $perPage = min(self::MAX_PER_PAGE, max(1, $perPage));
         $offset  = ($page - 1) * $perPage;
 
-        $total = (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . $this->table());
+        $total = (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . $this->table()); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is a safe internal identifier; no user input in the query.
         $rows  = $wpdb->get_results(
             $wpdb->prepare(
-                'SELECT * FROM ' . $this->table() . ' ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d',
+                'SELECT * FROM ' . $this->table() . ' ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name is a safe internal identifier; all values are prepared.
                 $perPage,
                 $offset
             ),

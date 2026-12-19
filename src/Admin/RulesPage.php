@@ -121,7 +121,7 @@ final class RulesPage
 
     private function renderList(): void
     {
-        $post = esc_url(admin_url('admin-post.php'));
+        $post = admin_url('admin-post.php');
         echo '<h2>' . esc_html__('Existing rules', 'lidmo') . '</h2>';
         $all = $this->rules->all();
         if ([] === $all) {
@@ -146,7 +146,7 @@ final class RulesPage
             echo '<td>' . esc_html(!empty($rule['active']) ? __('Yes', 'lidmo') : __('No', 'lidmo')) . '</td><td>';
             echo '<a href="' . esc_url($edit) . '">' . esc_html__('Edit', 'lidmo') . '</a> ';
             foreach ([self::ACTION_TOGGLE => __('Toggle active', 'lidmo'), self::ACTION_DELETE => __('Delete', 'lidmo')] as $action => $text) {
-                echo '<form method="post" action="' . $post . '" style="display:inline">';
+                echo '<form method="post" action="' . esc_url($post) . '" style="display:inline">';
                 echo '<input type="hidden" name="action" value="' . esc_attr($action) . '" />';
                 echo '<input type="hidden" name="rule_id" value="' . esc_attr((string) $id) . '" />';
                 wp_nonce_field($action);
@@ -533,7 +533,7 @@ final class RulesPage
                 if ('TEXT' === $format) {
                     $n = $this->placeholders((string) ($c['text'] ?? ''));
                     if (count($n) > 1) {
-                        throw new RuntimeException(__('Text headers with more than one variable are not supported.', 'lidmo'));
+                        throw new RuntimeException(__('Text headers with more than one variable are not supported.', 'lidmo')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Static translated string; escaped via esc_html() at the notice render site.
                     }
                     if (1 === count($n)) {
                         $slots[] = ['key' => 'header', 'label' => __('Header variable', 'lidmo'), 'required' => true];
@@ -541,7 +541,7 @@ final class RulesPage
                 } elseif (in_array($format, ['IMAGE', 'VIDEO', 'DOCUMENT'], true)) {
                     $slots[] = ['key' => 'header', 'label' => __('Header media link', 'lidmo'), 'required' => true];
                 } else {
-                    throw new RuntimeException(__('Unsupported header format.', 'lidmo'));
+                    throw new RuntimeException(__('Unsupported header format.', 'lidmo')); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Static translated string; escaped via esc_html() at the notice render site.
                 }
             } elseif ('BUTTONS' === $type) {
                 foreach (array_values((array) ($c['buttons'] ?? [])) as $i => $b) {

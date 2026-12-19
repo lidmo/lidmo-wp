@@ -88,7 +88,7 @@ final class ConnectionPage
         $webhook    = (string) get_option(self::OPT_WEBHOOK_STATE, '');
         $endpointId = (string) get_option(self::OPT_WEBHOOK_ENDPOINT, '');
         $default    = (string) get_option(self::OPT_DEFAULT_SENDER, '');
-        $post       = esc_url(admin_url('admin-post.php'));
+        $post       = admin_url('admin-post.php');
 
         echo '<div class="wrap"><h1>' . esc_html__('Lídmo', 'lidmo') . '</h1>';
 
@@ -98,7 +98,7 @@ final class ConnectionPage
             echo '<p>' . esc_html__('Current key:', 'lidmo') . ' <code>'
                 . esc_html($this->credentials->mask($key)) . '</code></p>';
         }
-        echo '<form method="post" action="' . $post . '">';
+        echo '<form method="post" action="' . esc_url($post) . '">';
         echo '<input type="hidden" name="action" value="lidmo_save_key" />';
         wp_nonce_field('lidmo_save_key');
         echo '<input type="password" name="api_key" value="" autocomplete="off" class="regular-text" /> ';
@@ -108,7 +108,7 @@ final class ConnectionPage
         // 2. Connection test.
         echo '<h2>' . esc_html__('Connection', 'lidmo') . '</h2>';
         echo '<p>' . esc_html($this->stateLabel($state)) . '</p>';
-        echo '<form method="post" action="' . $post . '">';
+        echo '<form method="post" action="' . esc_url($post) . '">';
         echo '<input type="hidden" name="action" value="lidmo_test_connection" />';
         wp_nonce_field('lidmo_test_connection');
         echo '<button type="submit" class="button">' . esc_html__('Test connection', 'lidmo') . '</button>';
@@ -120,7 +120,7 @@ final class ConnectionPage
         if ([] === $assets) {
             echo '<p>' . esc_html__('No active WhatsApp sender available.', 'lidmo') . '</p>';
         } else {
-            echo '<form method="post" action="' . $post . '">';
+            echo '<form method="post" action="' . esc_url($post) . '">';
             echo '<input type="hidden" name="action" value="lidmo_set_default_sender" />';
             wp_nonce_field('lidmo_set_default_sender');
             echo '<select name="external_id">';
@@ -141,7 +141,7 @@ final class ConnectionPage
         if ('' !== $endpointId) {
             echo '<p>' . esc_html__('Endpoint:', 'lidmo') . ' <code>' . esc_html($endpointId) . '</code></p>';
         }
-        echo '<form method="post" action="' . $post . '">';
+        echo '<form method="post" action="' . esc_url($post) . '">';
         echo '<input type="hidden" name="action" value="lidmo_register_webhook" />';
         wp_nonce_field('lidmo_register_webhook');
         echo '<button type="submit" class="button">' . esc_html__('Register webhook', 'lidmo') . '</button>';

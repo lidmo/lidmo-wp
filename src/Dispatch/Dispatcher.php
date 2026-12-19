@@ -179,6 +179,7 @@ final class Dispatcher
                     'value'    => $value,
                 ];
             } else {
+                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Validation message, caught and mapped/escaped before any output.
                 throw new ValidationException(sprintf('Unknown binding slot "%s".', $slot));
             }
         }

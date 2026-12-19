@@ -1,4 +1,4 @@
-=== Lídmo ===
+=== Lidmo ===
 Contributors: wesleydeveloper
 Tags: whatsapp, woocommerce, notifications, messaging, contact-form-7
 Requires at least: 5.6
