@@ -1,0 +1,8 @@
+{
+    "core": null,
+    "phpVersion": "8.1",
+    "testsEnvironment": true,
+    "mappings": {
+        "wp-content/plugins/lidmo": "."
+    }
+}

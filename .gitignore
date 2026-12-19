@@ -13,3 +13,4 @@ composer.lock
 # OS / editor
 .DS_Store
 *.swp
+.phpunit.cache/
