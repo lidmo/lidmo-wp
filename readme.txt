@@ -37,7 +37,7 @@ Data sent to Lídmo, and when:
 * When a rule fires: the recipient's phone number and the values you mapped into the template variables, so Lídmo can deliver the message.
 * Registering the webhook: your site's webhook URL, so Lídmo can post delivery status back to your site.
 
-No data is sent to Lídmo until you enter an API key and create a rule. Your use of the service is subject to Lídmo's Terms of Service and Privacy Policy, available at https://lidmo.com.br.
+The plugin sends nothing to Lídmo until you enter an API key; after that, data is sent only in the cases listed above (testing the connection, when a rule fires, and when you register the webhook). Your use of the service is subject to Lídmo's Terms of Service and Privacy Policy, available at https://lidmo.com.br.
 
 == Installation ==
 
