@@ -3,7 +3,7 @@
  * Plugin Name:       Lidmo
  * Plugin URI:        https://github.com/lidmo/lidmo-wp
  * Description:       Connects your WordPress site to Lídmo to send WhatsApp messages.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 5.6
  * Requires PHP:      7.4
  * Author:            Lídmo
