@@ -37,10 +37,10 @@ final class WebhookRouteTest extends WP_UnitTestCase
         rest_get_server();
     }
 
-    private function body(array $data = [], string $type = 'message.status'): string
+    private function body(array $data = [], string $type = 'message.status', string $id = 'evt-1'): string
     {
         return (string) json_encode([
-            'id' => 'evt-1', 'type' => $type, 'channel' => 'whatsapp', 'tenant_id' => 't',
+            'id' => $id, 'type' => $type, 'channel' => 'whatsapp', 'tenant_id' => 't',
             'asset' => 'a', 'occurred_at' => '2026-12-18T10:00:00Z',
             'data' => array_merge([
                 'provider_message_id' => 'wamid.SYNTH1', 'status' => 'delivered',
@@ -49,14 +49,13 @@ final class WebhookRouteTest extends WP_UnitTestCase
         ]);
     }
 
-    private function post(string $body, string $eventId = 'evt-1', ?string $sig = null, ?int $ts = null): \WP_REST_Response
+    private function post(string $body, ?string $sig = null, ?int $ts = null): \WP_REST_Response
     {
+        $ts  = $ts ?? time();
         $req = new WP_REST_Request('POST', '/lidmo/v1/webhook');
         $req->set_body($body);
         $req->set_header('content-type', 'application/json');
-        $req->set_header('x-lidmo-signature-256', $sig ?? 'sha256=' . hash_hmac('sha256', $body, $this->secret));
-        $req->set_header('x-lidmo-timestamp', (string) ($ts ?? time()));
-        $req->set_header('x-lidmo-event-id', $eventId);
+        $req->set_header('x-lidmo-signature', $sig ?? 't=' . $ts . ',v1=' . hash_hmac('sha256', $ts . '.' . $body, $this->secret));
 
         return rest_do_request($req);
     }
@@ -84,7 +83,7 @@ final class WebhookRouteTest extends WP_UnitTestCase
 
     public function test_invalid_signature_is_401_and_state_unchanged(): void
     {
-        $res = $this->post($this->body(), 'evt-1', 'sha256=' . str_repeat('0', 64));
+        $res = $this->post($this->body(), 't=' . time() . ',v1=' . str_repeat('0', 64));
 
         $this->assertSame(401, $res->get_status());
         $this->assertSame('accepted', $this->repo->findByClientReference('ref-wh')['state']);
@@ -92,7 +91,7 @@ final class WebhookRouteTest extends WP_UnitTestCase
 
     public function test_stale_timestamp_is_401(): void
     {
-        $res = $this->post($this->body(), 'evt-1', null, time() - 1000);
+        $res = $this->post($this->body(), null, time() - 1000);
 
         $this->assertSame(401, $res->get_status());
         $this->assertSame('accepted', $this->repo->findByClientReference('ref-wh')['state']);
@@ -100,18 +99,26 @@ final class WebhookRouteTest extends WP_UnitTestCase
 
     public function test_same_event_id_processed_once(): void
     {
-        $this->post($this->body(['status' => 'delivered']), 'evt-dup');
+        $this->post($this->body(['status' => 'delivered'], 'message.status', 'evt-dup'), null, time() - 10);
         $this->assertSame('delivered', $this->repo->findByClientReference('ref-wh')['state']);
 
-        // Same event id replayed with a different status must be a no-op: a
+        // Same body id replayed (freshly signed) with a different status must be a no-op: a
         // second processing would have moved the row to "read".
-        $res = $this->post($this->body(['status' => 'read']), 'evt-dup');
+        $res = $this->post($this->body(['status' => 'read'], 'message.status', 'evt-dup'));
 
         $this->assertSame(200, $res->get_status());
         $this->assertSame('delivered', $this->repo->findByClientReference('ref-wh')['state']);
 
-        $this->post($this->body(['status' => 'read']), 'evt-new');
+        $this->post($this->body(['status' => 'read'], 'message.status', 'evt-new'));
         $this->assertSame('read', $this->repo->findByClientReference('ref-wh')['state']);
+    }
+
+    public function test_body_without_id_is_400_and_state_unchanged(): void
+    {
+        $res = $this->post($this->body([], 'message.status', ''));
+
+        $this->assertSame(400, $res->get_status());
+        $this->assertSame('accepted', $this->repo->findByClientReference('ref-wh')['state']);
     }
 
     public function test_unknown_client_reference_is_200_noop(): void

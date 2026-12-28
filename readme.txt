@@ -4,7 +4,7 @@ Tags: whatsapp, woocommerce, notifications, messaging, contact-form-7
 Requires at least: 5.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,7 +37,7 @@ Data sent to Lídmo, and when:
 * When a rule fires: the recipient's phone number and the values you mapped into the template variables, so Lídmo can deliver the message.
 * Registering the webhook: your site's webhook URL, so Lídmo can post delivery status back to your site.
 
-No data is sent to Lídmo until you enter an API key and create a rule. Your use of the service is subject to Lídmo's Terms of Service and Privacy Policy, available at https://lidmo.com.br.
+The plugin sends nothing to Lídmo until you enter an API key; after that, data is sent only in the cases listed above (testing the connection, when a rule fires, and when you register the webhook). Your use of the service is subject to Lídmo's Terms of Service and Privacy Policy, available at https://lidmo.com.br.
 
 == Installation ==
 
@@ -66,6 +66,12 @@ Sending works over HTTP, but registering the delivery webhook requires your site
 Email suporte@lidmo.com.br.
 
 == Changelog ==
+
+= 0.1.1 =
+* Clarified the "External services" section to describe exactly which data is sent to the Lídmo API.
+* Included composer.json in the distributed package.
+* Removed an unnecessary load_plugin_textdomain() call; WordPress loads translations automatically since WordPress 4.6.
+* Hardened webhook signature verification: requires the timestamp-bound X-Lidmo-Signature header (300-second freshness window), deduplicates events by their signed ID, and no longer accepts the legacy body-only signature. Requires the Lídmo BSP to send the new header.
 
 = 0.1.0 =
 * First release: connection screen, rules, send log, delivery webhook, WooCommerce, user registration, Contact Form 7 and custom hook triggers.
