@@ -92,4 +92,21 @@ final class SignatureVerifierTest extends TestCase
             $this->assertFalse($this->verify('t=' . $t . ',v1=' . self::DIGEST), $t);
         }
     }
+
+    public function test_signature_covers_the_raw_t_substring(): void
+    {
+        $this->assertFalse($this->verify('t=0' . self::TS . ',v1=' . self::DIGEST));
+
+        $raw = hash_hmac('sha256', '0' . self::TS . '.' . self::BODY, self::SECRET);
+        $this->assertTrue($this->verify('t=0' . self::TS . ',v1=' . $raw));
+    }
+
+    public function test_only_ascii_spaces_are_trimmed(): void
+    {
+        foreach (["\t", "\n", "\r", "\0", "\x0B"] as $ws) {
+            $this->assertFalse($this->verify('t=' . $ws . self::TS . ',v1=' . self::DIGEST), bin2hex($ws));
+            $this->assertFalse($this->verify('t=' . self::TS . ',v1=' . self::DIGEST . $ws), bin2hex($ws));
+            $this->assertFalse($this->verify($ws . 't=' . self::TS . ',v1=' . self::DIGEST), bin2hex($ws));
+        }
+    }
 }

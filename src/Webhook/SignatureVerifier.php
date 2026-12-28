@@ -23,26 +23,25 @@ final class SignatureVerifier
         $fields = [];
         foreach (explode(',', $signatureHeader) as $part) {
             $pair = explode('=', $part, 2);
-            $key  = trim($pair[0]);
+            $key  = trim($pair[0], ' ');
             if ('t' !== $key && 'v1' !== $key) {
                 continue;
             }
             if (isset($fields[$key])) {
                 return false;
             }
-            $fields[$key] = trim($pair[1] ?? '');
+            $fields[$key] = trim($pair[1] ?? '', ' ');
         }
 
         if (!isset($fields['t'], $fields['v1']) || 1 !== preg_match('/\A\d{1,12}\z/', $fields['t'])) {
             return false;
         }
 
-        $timestamp = (int) $fields['t'];
-        if (abs(($now ?? time()) - $timestamp) > self::TOLERANCE_SECONDS) {
+        if (abs(($now ?? time()) - (int) $fields['t']) > self::TOLERANCE_SECONDS) {
             return false;
         }
 
-        $expected = hash_hmac('sha256', $timestamp . '.' . $rawBody, $secret);
+        $expected = hash_hmac('sha256', $fields['t'] . '.' . $rawBody, $secret);
 
         return hash_equals($expected, $fields['v1']);
     }
