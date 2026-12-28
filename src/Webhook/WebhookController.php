@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Lidmo\Webhook;
 
-use Lidmo\Persistence\SendLogRepository;
+use Lidmo\Persistence\SendLogStore;
 use Lidmo\Settings\Credentials;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -13,7 +13,8 @@ use WP_REST_Response;
  * Receives signed `message.status` deliveries and advances the send log.
  *
  * Dedup storage: one transient per event id (`lidmo_wh_evt_<hash>`), TTL 1 day
- * (well above the 300s replay window). Event ids are marked only after
+ * (well above the 300s replay window). The id is the envelope's top-level `id`,
+ * which the signature covers (headers are not). Event ids are marked only after
  * processing, so a failed attempt can be retried; advanceState is monotonic,
  * which makes a concurrent double-processing harmless.
  */
@@ -23,12 +24,12 @@ final class WebhookController
 
     /** @var Credentials */
     private $credentials;
-    /** @var SendLogRepository */
+    /** @var SendLogStore */
     private $log;
     /** @var SignatureVerifier */
     private $verifier;
 
-    public function __construct(Credentials $credentials, SendLogRepository $log, SignatureVerifier $verifier)
+    public function __construct(Credentials $credentials, SendLogStore $log, SignatureVerifier $verifier)
     {
         $this->credentials = $credentials;
         $this->log         = $log;
@@ -50,33 +51,35 @@ final class WebhookController
 
         $valid = $this->verifier->verify(
             $body,
-            (string) $req->get_header('x-lidmo-signature-256'),
-            (string) $req->get_header('x-lidmo-timestamp'),
+            (string) $req->get_header('x-lidmo-signature'),
             $this->credentials->getWebhookSecret()
         );
         if (!$valid) {
             return new WP_REST_Response(['error' => 'invalid_signature'], 401);
         }
 
-        $eventId  = (string) $req->get_header('x-lidmo-event-id');
-        $dedupKey = '' === $eventId ? '' : 'lidmo_wh_evt_' . md5($eventId);
-        if ('' !== $dedupKey && false !== get_transient($dedupKey)) {
+        $envelope = json_decode($body, true);
+        $eventId  = is_array($envelope) ? ($envelope['id'] ?? null) : null;
+        if (!is_string($eventId) || '' === $eventId) {
+            return new WP_REST_Response(['error' => 'missing_event_id'], 400);
+        }
+
+        $dedupKey = 'lidmo_wh_evt_' . md5($eventId);
+        if (false !== get_transient($dedupKey)) {
             return $this->ok('duplicate');
         }
 
-        $result = $this->process($body);
+        $result = $this->process($envelope);
 
-        if ('' !== $dedupKey) {
-            set_transient($dedupKey, 1, self::DEDUP_TTL);
-        }
+        set_transient($dedupKey, 1, self::DEDUP_TTL);
 
         return $this->ok($result);
     }
 
-    private function process(string $body): string
+    /** @param array<mixed> $envelope */
+    private function process(array $envelope): string
     {
-        $envelope = json_decode($body, true);
-        if (!is_array($envelope) || 'message.status' !== ($envelope['type'] ?? null)) {
+        if ('message.status' !== ($envelope['type'] ?? null)) {
             return 'ignored';
         }
 
